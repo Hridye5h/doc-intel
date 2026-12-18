@@ -1,7 +1,7 @@
 # Implementation Plan: Multimodal Document Intelligence Engine
 
 > Status: **final plan, not yet implemented.** The build follows this document milestone by milestone (section L).
-> Target: one engineer, 8–12 focused hours, Python 3.11, runs on a CPU-only laptop (Windows/macOS/Linux) plus hosted Claude API.
+> Target: one engineer, 8–12 focused hours, Python 3.11, runs on a CPU-only laptop (Windows/macOS/Linux) plus a hosted vision-language model API (Gemini API free tier by default; Claude API as the alternative, see §C.1).
 
 ---
 
@@ -73,9 +73,9 @@ Take an arbitrary PDF (digital, scanned or mixed) and turn it into an index of *
 | Concurrency | Single process, low concurrency (≤ 5 parallel queries, ≤ 2 parallel ingestions). | Move job queue to Redis/RQ and run more workers. |
 | GPU | **None.** Everything local must run on CPU in reasonable time. | With a GPU, add ColQwen visual retrieval (§M). |
 | Hosted model APIs | **Allowed** (Anthropic API key or `ant auth login` credentials). | Fallback: local Qwen2.5-VL-7B via vLLM; not planned for this build. |
-| Network at query time | Available (Claude API). Embeddings and OCR are local (no external calls). | — |
+| Network at query time | Available (Gemini API by default, or Claude API). Embeddings and OCR are local (no external calls). | — |
 | Auth on the REST API | Not required for the assignment; optional static `X-API-Key` header via env. | — |
-| Security of uploaded docs | Stored on local disk under `data/`; not sent anywhere except the Claude API. | — |
+| Security of uploaded docs | Stored on local disk under `data/`; not sent anywhere except the configured model API. On the Gemini **free tier**, Google may use submitted content to improve its products and human reviewers may read it (§M.1), so confidential documents should use a paid tier or `LLM_PROVIDER=anthropic`. | — |
 | Handwriting | Out of scope beyond what the VLM reads incidentally. | Listed in limitations. |
 
 ---
@@ -107,10 +107,12 @@ Take an arbitrary PDF (digital, scanned or mixed) and turn it into an index of *
 | Documentation (5%) | 4 | 4 | 4 |
 | **Weighted total** | 3.50 | 3.05 | **4.45** |
 
+*Provider note (M2.5):* the scores assume a strong hosted VLM; they hold for both Gemini 3.8 Flash (default, free tier) and Claude Sonnet 5.5. The free tier turns "Latency & cost" into a matter of **request quotas** rather than dollars (20 answer calls a day), which is why §E keeps calls per question near 1.2 and §D.2 enriches only the pages that need it.
+
 ### B.3 Decision: **Hybrid**, with "visual retrieval via text surrogates"
 
 - **Indexing**: parsed text, OCR text, table grids and **VLM-written descriptions of every figure, chart and diagram** (including extracted data series and node/edge lists) all become text chunks with bboxes. Visual content therefore becomes searchable with ordinary BM25 + dense retrieval, which runs on CPU in milliseconds. This replaces ColPali-style page embeddings, which need a GPU.
-- **Answering**: Claude Sonnet 5.5 receives the **rendered page images** of the selected pages *and* a numbered list of the extracted elements on those pages. It reads values from the pixels where needed (charts, scanned tables) and cites element IDs so evidence maps to exact boxes.
+- **Answering**: the answer model (**Gemini 3.8 Flash** by default; Claude Sonnet 5.5 with `LLM_PROVIDER=anthropic`) receives the **rendered page images** of the selected pages *and* a numbered list of the extracted elements on those pages. It reads values from the pixels where needed (charts, scanned tables) and cites element IDs so evidence maps to exact boxes.
 - **Why this wins on the weights**: the 50% for accuracy + multimodal is driven by the VLM seeing real pages; the 15% for evidence is driven by parser-owned bboxes; the 15% for reliability is driven by deterministic verification and arithmetic in Python.
 - **Fallbacks**: if VLM enrichment fails for a page, the page is still indexed from its text layer/OCR and still sent as an image at query time. If the page image is unavailable, the text-only context still answers text questions.
 
@@ -124,33 +126,50 @@ Take an arbitrary PDF (digital, scanned or mixed) and turn it into an index of *
 | PDF parsing & rendering | **PyMuPDF (`pymupdf`) ≥ 1.24** | One fast C library for: encryption/corruption checks, words and blocks with bboxes, `page.find_tables()` with cell boxes, image and vector-drawing locations (`get_image_info`, `cluster_drawings`), `search_for()` to turn a quote into rectangles, page labels, rendering to PNG. | **pdfplumber** (pure Python, ~10× slower, no rendering); **Docling** (excellent layout + TableFormer, but heavy torch install, 1–3 s/page on CPU, install risk on Windows within the time box; kept as a pluggable parser in §M); **Marker** (GPU-oriented, GPL); **Unstructured** (heavy deps, coarse bboxes). Trade-off: PyMuPDF is **AGPL**; acceptable for a take-home, swap to `pypdfium2`+`pdfplumber` for commercial use. |
 | Scanned-page detection | Heuristic on the text layer (chars, garbage ratio, image coverage) | Deterministic, free, per page. | ML classifier: unnecessary. |
 | OCR (word/line boxes) | **RapidOCR (`rapidocr-onnxruntime`)** | PaddleOCR models on ONNX Runtime: pip-only install (no system binary), CPU-fast (~1–2 s/page), returns line boxes + confidence. | **Tesseract** (needs a system install, painful on Windows, weaker on noisy scans); **docTR** (torch, slower on CPU); **PaddleOCR** native (heavy `paddlepaddle` dependency). |
-| OCR semantic fallback | **Claude Haiku 5.5 page transcription** (part of page enrichment) | Reads degraded scans, tables in scans and charts far better than classic OCR; RapidOCR boxes are still used for grounding. | VLM-only OCR: no reliable word boxes. |
+| OCR semantic fallback | **VLM page transcription** by the enrichment model (Gemini 3.5 Flash-Lite; Claude Haiku 5.5 alternative), part of page enrichment | Reads degraded scans, tables in scans and charts far better than classic OCR; RapidOCR boxes are still used for grounding. | VLM-only OCR: no reliable word boxes. |
 | Layout & reading order | PyMuPDF blocks + **column detection heuristic** (x-gap clustering, full-width separators) + header/footer repetition detection | ~80 lines, deterministic, keeps bboxes. VLM page markdown (from enrichment) is the semantic cross-check. | `pymupdf4llm.to_markdown` (good column handling but loses element bboxes; I may borrow its `column_boxes` helper); LayoutLMv3/DiT detectors (GPU, time). |
-| Tables | PyMuPDF `find_tables()` for digital pages (cells + bboxes, spans); Haiku 5.5 HTML (`rowspan`/`colspan`) for scanned or ruling-less tables; own **stitcher** for cross-page continuation | Covers digital and scanned with one schema. | Camelot (Ghostscript dep, digital only); TableTransformer (torch, time). |
-| Figures / charts / diagrams | Detect regions from embedded images + clustered vector drawings + VLM-reported regions; **Claude Haiku 5.5** classifies and describes each (chart type, axes, legend, **data series as a table**, diagram nodes/edges); caption linking by proximity + regex `^(Figure|Fig\.|Chart|Exhibit)\s*\d+` | One model for all visual types; cheap enough to run on every page (~$0.001/page). Exact reading is redone at query time by Sonnet 5.5 on the image. | DePlot/MatCha chart-to-table (extra model, weaker on real-world charts); captioning models such as BLIP (no data extraction). |
+| Tables | PyMuPDF `find_tables()` for digital pages (cells + bboxes, spans); enrichment-model HTML (`rowspan`/`colspan`) for scanned or ruling-less tables; own **stitcher** for cross-page continuation | Covers digital and scanned with one schema. | Camelot (Ghostscript dep, digital only); TableTransformer (torch, time). |
+| Figures / charts / diagrams | Detect regions from embedded images + clustered vector drawings + VLM-reported regions; the **enrichment model** (Gemini 3.5 Flash-Lite; Claude Haiku 5.5) classifies and describes each (chart type, axes, legend, **data series as a table**, diagram nodes/edges); caption linking by proximity + regex `^(Figure|Fig\.|Chart|Exhibit)\s*\d+` | One model for all visual types; cheap enough to run on every page (~$0.001/page). Exact reading is redone at query time by Sonnet 5.5 on the image. | DePlot/MatCha chart-to-table (extra model, weaker on real-world charts); captioning models such as BLIP (no data extraction). |
 | Embeddings | **`fastembed` + `BAAI/bge-small-en-v1.5`** (384-d, ONNX, CPU) | ~5 ms/chunk on CPU, no torch, good retrieval quality for its size, fully local (no data leaves the box). | OpenAI/Voyage embeddings (extra vendor + key, data egress); `bge-m3` (better multilingual, 4× slower: config switch). |
 | Lexical retrieval | **`bm25s`** | Fast BM25 with numeric-friendly tokenisation; crucial for exact figures, codes and names. | `rank_bm25` (slower, fine too). |
 | Fusion & rerank | Reciprocal Rank Fusion (k=60); optional **`fastembed` `TextCrossEncoder` with `BAAI/bge-reranker-base`** on top-30 | RRF needs no score calibration. Reranker is **cut-first** if time is short. | Learned fusion weights (no training data). |
 | Vector store | **FAISS `IndexFlatIP` per document** (exact search) + **SQLite** for all metadata | Per-document indices are small (≤ 10k chunks), so exact search is instant; no server to run. SQLite holds documents, jobs, elements, query traces, LLM calls. | Qdrant (server process, overkill); Chroma (heavier, less control); LanceDB (good, but nothing gained at this scale). |
-| Answering model | **Claude Sonnet 5.5 (`claude-sonnet-5-5`)**, adaptive thinking, `effort: "medium"`, structured outputs; **escalation to Claude Opus 5.5 (`claude-opus-5-5`)** when verification fails twice (configurable) | Strong vision and document reasoning at $2/$10 per MTok. Escalation spends more only on hard questions. | GPT-4o-class / Gemini (second vendor, no gain for the time box); local Qwen2.5-VL-7B (needs GPU, weaker). |
-| Ingestion / query-analysis model | **Claude Haiku 5.5 (`claude-haiku-5-5`)**, `effort: "low"` | $0.10/$0.50 per MTok makes per-page enrichment almost free. | Sonnet for enrichment (≈20× cost; config switch if chart descriptions prove weak). |
+| Answering model | **Gemini 3.8 Flash (`gemini-3.8-flash`)**, free tier, `thinking_level: "medium"`, JSON-schema structured output; escalation **off** (no Pro-class model has free-tier quota on this key). Alternative: **Claude Sonnet 5.5** with escalation to **Claude Opus 5.5** (`LLM_PROVIDER=anthropic`) | Strongest vision-capable Flash model with free-tier quota (5 RPM / 250K TPM / **20 RPD**), so the whole build and evaluation cost $0. | Gemini 3.5 Flash-Lite as answer model (500 RPD but weaker reasoning; a config switch if quota is the bottleneck); Claude (paid; kept as the alternative provider); local Qwen2.5-VL-7B (needs GPU, weaker). |
+| Enrichment model | **Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`)**, free tier (15 RPM / 250K TPM / 500 RPD), `thinking_level: "low"`. Alternative: Claude Haiku 5.5. Query analysis is regex-only by default (§E.1). | 25× the daily allowance of Flash; good enough for page summaries and chart data, which Flash re-reads from the image at query time. | Flash for enrichment (would spend the 20-a-day answer allowance on ingestion). |
 | API | **FastAPI + Uvicorn**, Pydantic v2 models, `pydantic-settings` for config | Typed request/response models produce OpenAPI docs for free. | Flask (no typing/OpenAPI). |
 | Background jobs | In-process `asyncio` worker + `ThreadPoolExecutor` for CPU work; job state in SQLite | No extra infrastructure; survives as long as the process. Restart marks `running` jobs as `failed: INTERRUPTED` (resumable by re-POST thanks to dedup). | Celery/RQ + Redis (infrastructure overhead for a single-node take-home). |
 | Storage | Local filesystem `data/docs/{doc_id}/` + `data/app.db` (SQLite, WAL mode) | Simple, inspectable, Docker-volume friendly. | S3/Postgres (not needed). |
 | Observability | **`structlog`** JSON logs, **`prometheus-client`** `/metrics`, SQLite `stage_timings` and `llm_calls` tables, `config/pricing.yaml` | Covers per-stage latency, failures and cost both live and in the eval report. | OpenTelemetry collector (nice, but needs a backend; noted in §M). |
 | Fuzzy matching | **`rapidfuzz`** | Quote ↔ element-text verification and OCR line matching. | difflib (slow). |
 | Eval fixtures | **ReportLab** + **matplotlib** (synthetic PDF), **pikepdf** (encrypted fixture) | Ground truth is known by construction. | — |
-| Testing | `pytest`, `httpx` (`TestClient`), `respx`-style fake Anthropic client | Unit tests run without API calls. | — |
+| Testing | `pytest`, `httpx` (`TestClient`), a fake LLM client (and a socket guard that blocks model-API hosts) | Unit tests run without API calls. | — |
 
-### C.1 Claude API usage details (they shape the code)
+### C.1 LLM provider usage details (they shape the code)
 
-- SDK: official `anthropic` Python SDK; client built once with `max_retries=4`, `timeout=60s` (SDK retries 429/5xx/timeouts with exponential backoff, honouring `retry-after`). No hand-written retry loop around the SDK.
-- **Structured outputs** via `client.messages.parse()` with the Pydantic models in `app/models/llm.py` (sent as `output_config.format` JSON schema; exact SDK call copied from the SDK README at build time). Forced `tool_choice` is **not** used (it returns 400 on Sonnet 5.5 / Opus 5.5).
-- **Thinking**: Sonnet 5.5 and Opus 5.5 cannot disable thinking; use `thinking: {"type": "adaptive"}` and control depth with `output_config.effort` (`medium` for answering, `low` for Haiku enrichment/analysis).
-- **Refusals**: check `stop_reason == "refusal"` before reading content; enable server-side fallback (`betas=["server-side-fallback-2026-07-01"]`, `fallbacks="default"`) on Sonnet 5.5/Opus 5.5 calls.
-- **Native PDF `document` blocks with `citations`** are not used: citations are incompatible with structured outputs, and they give page-level locations only. We send our own page PNGs + element list instead, which gives element-level grounding.
-- **Prompt caching**: the system prompt + per-document outline (page summaries) is a stable prefix marked with `cache_control`, so repeated questions on the same doc read it from cache ($0.10/MTok on Sonnet 5.5 instead of $2).
-- **Image size and token cost**: all Claude 5.5 models are in the high-resolution tier: up to **2576 px on the long edge** and **4784 visual tokens** per image. An image costs `ceil(width / 28) × ceil(height / 28)` tokens; a larger image is downscaled (aspect kept) to the largest size that fits *both* limits. Page images are sent at a long edge of **1568 px** by default (A4 ≈ 1109 × 1568 px ≈ 40 × 56 = **2,240 tokens**). Pages that query analysis marks as chart or scanned are sent at `CHART_PAGE_LONG_EDGE` (default **2048 px**, A4 ≈ 1448 × 2048 px ≈ 52 × 74 = **3,848 tokens**, about 1.7× the default cost) so small axis labels stay legible. Every image is resized on our side to fit both limits *before* sending, so Claude never resizes it and the coordinates it reports map exactly onto our PNG (§D.2 step 9). Measured with `messages.count_tokens` during the build and recorded in `pricing.yaml` notes.
+One internal interface in `app/llm/` (`generate_structured(model, system, parts, schema, max_output_tokens, thinking)` → parsed output + normalised usage + finish reason). `GeminiProvider` is the default; `AnthropicProvider` is selected with `LLM_PROVIDER=anthropic`. Nothing outside `app/llm/` imports a model SDK, and a unit test enforces it. The facts below were checked on 2026-12-19 against Google's docs, the `google-genai` 3.12.0 README and source, and the live API with the project's key.
+
+**Gemini (default, free tier)**
+- **SDK**: `google-genai` (`from google import genai`), `client.models.generate_content(model, contents, config=types.GenerateContentConfig(...))`. The key comes from `GEMINI_API_KEY` in `.env`, is held as a `SecretStr`, passed explicitly and never logged. Images: `types.Part.from_bytes(data=png, mime_type="image/png", media_resolution={"level": ...})`. System prompt: `system_instruction`. Structured output: `response_mime_type="application/json"` + `response_json_schema=<schema>`. Thinking: `thinking_config=types.ThinkingConfig(thinking_level="low"|"medium"|"high")`. Google's docs now lead with the newer Interactions API; `generate_content` is still documented in the SDK README and is what we use.
+- **Models** (`client.models.list()` plus the AI Studio rate-limit page for this project): answer `gemini-3.8-flash` (5 RPM, 250K TPM, **20 RPD**), enrichment `gemini-3.5-flash-lite` (15 RPM, 250K TPM, 500 RPD). Pro-class models (`gemini-3.1-pro`) have **0** free quota, so escalation is off. Limits are per project, RPD resets at midnight Pacific, and Google says they are not guaranteed.
+- **Structured output**: Pydantic schema → JSON Schema with `$ref`s inlined and `title`/`default` removed (`gemini_schema()`). Nullable fields stay `anyOf [..., null]`, which Gemini supports. Every response is validated again with Pydantic, and a unit test builds each schema into the SDK's request body offline.
+- **Finish handling**: `prompt_feedback.block_reason`, or `finish_reason` in {SAFETY, PROHIBITED_CONTENT, BLOCKLIST, SPII, RECITATION, IMAGE_SAFETY, …} → the `MODEL_REFUSED` path. `MAX_TOKENS` → the "retry with twice the output tokens" path. Any other non-STOP reason, or invalid JSON → `MODEL_INVALID_OUTPUT` (one retry).
+- **Errors and retries**: the SDK raises `errors.ClientError` (4xx, with `.code` and `.details`) and `errors.ServerError` (5xx), and **does not retry by default** (only when given `HttpRetryOptions`, which ignores the server's suggested delay). Our wrapper holds the one bounded policy: at most 4 attempts on a per-minute 429, a 5xx or a timeout, sleeping for the server's `RetryInfo.retryDelay` when given, otherwise 2, 4, 8 s. A 429 whose `QuotaFailure` names a per-day quota becomes `QUOTA_EXHAUSTED` at once, with no retry.
+- **Free-tier limiter** (`app/llm/ratelimit.py`): per model, token buckets for RPM and input TPM, plus a daily request counter in SQLite keyed on the Pacific date. Once the day's allowance is used up, calls fail fast with `QUOTA_EXHAUSTED` (HTTP 429, with `resets_at` and `Retry-After`).
+- **Images**: Gemini charges a **fixed number of tokens per image, set by `media_resolution` and independent of pixel size**. Measured with `count_tokens` on `gemini-3.8-flash`: LOW 266, MEDIUM 532, HIGH 1,092 (the default), ULTRA_HIGH 2,184. Ordinary pages are sent at HIGH and chart/scanned pages at ULTRA_HIGH, set per image part. PNGs are still resized to a 1568 / 2048 px long edge to keep requests small.
+- **Boxes**: Gemini is trained to return boxes as `box_2d = [ymin, xmin, ymax, xmax]` normalised to 0–1000 (Google's image-understanding docs). They are converted with `x_pt = xmin / 1000 × page_width_pt` and `y_pt = ymin / 1000 × page_height_pt` (§D.2 step 9).
+- **Caching**: implicit caching is automatic on Gemini 2.5 and later (minimum 4,096 tokens on 3.8 Flash; 90% discount on the paid tier). It is reported as `usage_metadata.cached_content_token_count`; a repeated question in the live check read 1,793 cached tokens. No explicit context caching is built.
+- **Usage**: `prompt_token_count` includes cached tokens; `thoughts_token_count` is separate from `candidates_token_count` and billed as output (§H.2). The per-modality prompt counts give `image_input_tokens`, which is recorded per call.
+- **Data use**: on the free tier ("unpaid services"), prompts and responses may be used to improve Google's products and may be read by human reviewers; Google advises against submitting sensitive or personal data. Paid-tier content is not used. This is stated in the README and §M.1.
+
+**Claude (alternative, `LLM_PROVIDER=anthropic`)**
+- SDK: the official `anthropic` Python SDK, with a client built once with `max_retries=4` and `timeout=60s`. The SDK retries 429/5xx/timeouts itself, so our wrapper does not.
+- **Structured outputs** via `client.messages.parse(output_format=<Pydantic model>)`. Forced `tool_choice` is **not** used (it returns 400 on Sonnet 5.5 / Opus 5.5).
+- **Thinking**: Sonnet 5.5 and Opus 5.5 cannot disable thinking; we send `thinking: {"type": "adaptive"}` with `output_config.effort`.
+- **Refusals**: `stop_reason == "refusal"`; server-side fallback (`betas=["server-side-fallback-2026-07-01"]`, `fallbacks="default"`) on Sonnet 5.5/Opus 5.5.
+- **Prompt caching**: the system prompt + document outline is marked with `cache_control`.
+- **Images**: `ceil(w/28) × ceil(h/28)` tokens, with limits of 2576 px / 4784 tokens; A4 at 1568 px ≈ 2,240 tokens, at 2048 px ≈ 3,848.
+- **Boxes**: Claude reports pixel positions in the image it processed (`[x0, y0, x1, y1]` px), converted with `pt = px × page_width_pt / sent_width_px`.
+- Native PDF `document` blocks with `citations` are not used (they can't be combined with structured outputs and are page-level only).
 
 ---
 
@@ -173,9 +192,9 @@ POST /documents ─► validate ─► dedup ─► create job ─► [async] pe
 
 ### D.2 Per-page processing (worker, bounded concurrency)
 
-For each page (CPU work in a thread pool of 4; Claude calls through an `asyncio.Semaphore(4)` per document and a global `Semaphore(8)`):
+For each page (CPU work in a thread pool of 4; model calls through the per-model free-tier limiter (§C.1) and a global `Semaphore(8)`):
 
-1. **Render**: `page.get_pixmap(dpi=150)`, saved as `pages/{n}.png`. Images sent to Claude are resized to a long edge of 1568 px (or `CHART_PAGE_LONG_EDGE` for chart/scanned pages at query time) and checked against the 2576 px / 4784-token limits (§C.1), so Claude never resizes them. Store `width_pt`, `height_pt`, `rotation`, `page_label`, and the size in px of each image sent.
+1. **Render**: `page.get_pixmap(dpi=150)`, saved as `pages/{n}.png`. Images sent to the model are resized to a long edge of 1568 px (or `CHART_PAGE_LONG_EDGE` for chart/scanned pages). For Claude this keeps them inside its 2576 px / 4784-token limits; for Gemini the token cost is set by `media_resolution` instead (§C.1). Store `width_pt`, `height_pt`, `rotation`, `page_label`, and the size in px of each image sent.
 2. **Text layer**: `page.get_text("words")` and `page.get_text("dict")` (blocks, lines, spans with font size/bold for heading detection).
 3. **Scanned / text-layer quality classification** (per page):
    - `chars = len(text.strip())`; `garbage_ratio` = share of chars that are `�`, private-use, or non-printable;
@@ -190,7 +209,7 @@ For each page (CPU work in a thread pool of 4; Claude calls through an `asyncio.
    - Sidebars/boxes: blocks inside a filled/stroked rectangle from `get_drawings()` → `element_type = "sidebar"`.
 6. **Tables (digital)**: `page.find_tables()` → for each table: `bbox`, `cells` (bboxes), `header.names`, `header.external`, extracted rows. Merged cells appear as `None`: forward-fill horizontally for header rows (span) and record `colspan`/`rowspan`.
 7. **Figure/chart candidate regions**: embedded images (`get_image_info(xrefs=True)`, skip < 5% of page area or full-page backgrounds on scanned pages) and vector-graphic clusters (`page.cluster_drawings()` with tolerance ~10 pt, area ≥ 3% of page). Captions: text blocks within 40 pt above/below a region matching `^(Figure|Fig\.?|Chart|Exhibit|Diagram)\s*([0-9]+[A-Za-z]?)`; tables: `^Table\s*\d+`.
-8. **VLM page enrichment** (Claude Haiku 5.5, one call per non-empty page, structured output; inputs: page PNG + compact list of detected regions with IDs and the page's extracted text, truncated to ~3k tokens):
+8. **VLM page enrichment** (enrichment model, structured output; **only for pages that need it**: pages with figure/drawing regions or `find_tables` tables, scanned pages, and pages whose text layer is poor. Plain text pages get a local summary (first heading + first sentences) and **no call**. Concurrency is capped at the model's RPM, and the enrichment cache keyed on the page PNG hash makes re-ingestion free; inputs: page PNG + compact list of detected regions with IDs and the page's extracted text, truncated to ~3k tokens):
 
    ```json
    {
@@ -200,7 +219,7 @@ For each page (CPU work in a thread pool of 4; Claude calls through an `asyncio.
      "visual_elements": [
        {
          "region_id": "R2",                 // matches a detected region, or null if newly found
-         "bbox_px": [x0, y0, x1, y1],       // only if region_id is null; pixels of the PNG that was sent (origin top-left)
+         "box": [ ... ],                    // only if region_id is null; provider convention (Gemini: [ymin, xmin, ymax, xmax] on 0-1000; Claude: [x0, y0, x1, y1] px)
          "kind": "bar_chart|line_chart|pie_chart|scatter|table|diagram|photo|logo|other",
          "label": "Figure 3",
          "title": "Quarterly revenue FY25",
@@ -217,9 +236,9 @@ For each page (CPU work in a thread pool of 4; Claude calls through an `asyncio.
    }
    ```
 
-   Failures (timeout, refusal, invalid output after one retry) mark the page `enrichment_failed`; the page is still indexed from its text layer/OCR. The document becomes `ready_with_warnings`, not `failed`.
+   Failures (timeout, refusal, invalid output after one retry, or `QUOTA_EXHAUSTED`) mark the page `enrichment_failed` / `enrichment_skipped_quota`; the page is still indexed from its text layer/OCR. The document becomes `ready_with_warnings`, not `failed`.
 
-9. **Reconcile**: VLM elements are attached to detected regions by `region_id`. New VLM regions arrive as `bbox_px`, pixel positions in the image Claude processed; because every image is sent within the size limits (step 1), those pixels are pixels of our PNG. They are converted to points with `pt = px × 72 / effective_dpi`, where `effective_dpi = render_dpi × sent_px / rendered_px` accounts for any downscaling we applied before sending (equivalently `pt = px × page_width_pt / sent_width_px`). The box is then snapped to the nearest drawing/image cluster with IoU > 0.3, and otherwise kept with `bbox_source = "vlm_estimate"`. The prompt asks for absolute pixel coordinates, never a normalised scale.
+9. **Reconcile**: VLM elements are attached to detected regions by `region_id`. New VLM regions arrive as `box` in the **provider's own convention**, the one each model is trained on. **Gemini**: `[ymin, xmin, ymax, xmax]` normalised to 0–1000, converted with `x_pt = xmin / 1000 × page_width_pt` and `y_pt = ymin / 1000 × page_height_pt` (likewise for the max corner). **Claude**: `[x0, y0, x1, y1]` in pixels of the PNG that was sent, converted with `pt = px × page_width_pt / sent_width_px`. The conversion lives in the provider (`box_to_pt`), and the prompt states the convention through the provider's `box_instruction`. The box is then snapped to the nearest drawing/image cluster with IoU > 0.3, and otherwise kept with `bbox_source = "vlm_estimate"`.
 
 ### D.3 Table pipeline
 
@@ -332,13 +351,13 @@ data/
 
 ```
 question ─► analyse ─► retrieve (hybrid, per sub-query) ─► select & expand pages ─► assemble context
-        ─► Sonnet 5.5 (structured) ─► calculator ─► verify ─► [repair / more pages / escalate] ─► status ─► bbox mapping ─► response
+        ─► answer model (structured) ─► calculator ─► verify ─► [repair; extra pages / escalate only if enabled] ─► status ─► bbox mapping ─► response
 ```
 
 ### E.1 Query analysis
 
 1. **Regex pass** (free, always): explicit page refs (`page 7`, `p. 7`, `pp. 3–4`, roman labels), labels (`Figure 3`, `Table 2`), years/periods (`FY25`, `Q4`, `2024`), comparison/arithmetic cues (`difference`, `growth`, `ratio`, `%`, `total`, `average`, `compare`, `more than`).
-2. **Haiku 5.5 analysis** (structured output, ~400 input / ~150 output tokens, ~$0.0001):
+2. **LLM analysis, off by default** (`USE_LLM_QUERY_ANALYSIS=false`: it was item 8 on the cut-first list, and each call spends free-tier quota). When enabled it uses the enrichment model with structured output, ~400 input / ~150 output tokens:
    ```json
    {"question_types": ["chart","numeric","cross_page"],
     "sub_queries": ["FY25 total revenue", "FY25 net profit"],
@@ -370,7 +389,7 @@ Message layout (stable parts first so the prefix is cacheable):
      (tables as Markdown with row indices; charts with extracted data marked labelled/estimated; long paragraphs truncated to 600 tokens with the full text available to verification).
    - The question and the parsed hints (types, sub-queries, periods).
 
-Budget: page images ≈ 2.24k tokens each at the default 1568 px, ≈ 3.85k for chart/scanned pages at `CHART_PAGE_LONG_EDGE` = 2048 px → max 6 pages ≈ 13.4k (all default) to ≈ 23.1k (all chart/scanned); element text ≤ 8k (lowest-ranked elements trimmed first); system + outline ≤ 4k → **hard cap ~35k input tokens**, typical 12–22k. `max_tokens = 16000` (the recommended value for non-streaming calls with adaptive thinking; thinking is billed within it); streaming is not needed at this size. A `stop_reason == "max_tokens"` response is retried once with `max_tokens × 2` (§G).
+Budget (Gemini, measured): **1,092 tokens per page image** at HIGH and 2,184 at ULTRA_HIGH for chart/scanned pages, whatever the pixel size. Six pages therefore cost ≈ 6.6k (all HIGH) to ≈ 13.1k (all ULTRA_HIGH); element text ≤ 8k (lowest-ranked elements trimmed first); system + outline ≤ 4k → **hard cap ~25k input tokens**, typically 4–12k. The live M2.5 check used 3.9k: two page images (2,184 image tokens) plus 1.7k of text. That is far inside the 250K TPM free limit, so requests per day, not tokens, are the binding constraint. (Claude: ≈ 2.24k / 3.85k tokens per image, cap ~35k.) `max_output_tokens = 16000`, with thinking counted within it. A `MAX_TOKENS` / `stop_reason == "max_tokens"` response is retried once with the limit doubled (§G).
 
 ### E.4 Numerical reasoning
 
@@ -448,17 +467,17 @@ Pydantic model `ModelAnswer`, sent as the JSON schema in `output_config.format`:
 | Status consistency | `sufficient` requires ≥ 1 verified evidence item; `insufficient` requires `answer = null` or a "not stated" form | coerce status |
 | Visual-only evidence | `chart_value`/`figure_region`/`diagram_relation` with empty quote must cite a figure/chart/diagram element on a page whose image was sent | fail |
 
-**Repair loop** (max 1 repair + 1 extra-pages round, then optional escalation):
+**Repair loop** (at most 1 repair round. The extra-pages round and escalation are **off by default** on the free tier, `ENABLE_EXTRA_PAGES_ROUND=false` and `ESCALATE_ON_FAILURE=false`, for a target of about 1.2 answer calls per question):
 1. Verification fails → one repair call to the same model with the verifier's error list appended ("evidence item 2 quote not found in e_..._004; number 23 not in evidence").
-2. `evidence_status != sufficient` and `additional_pages_needed` names pages not yet sent → one more round with those pages added (cap 8 pages total).
-3. Still failing and `ESCALATE_ON_FAILURE=true` → one call with Opus 5.5.
+2. If `ENABLE_EXTRA_PAGES_ROUND=true`: `evidence_status != sufficient` and `additional_pages_needed` names pages not yet sent → one more round with those pages added (cap 8 pages total).
+3. Still failing, `ESCALATE_ON_FAILURE=true` and an escalation model is configured (Claude Opus 5.5 on the Anthropic provider; none on the Gemini free tier) → one call with it.
 4. Still failing → status downgraded (`sufficient → partial` if some items verified, else `insufficient`), ungrounded numbers removed from the answer, `warnings: ["verification_failed"]`.
 
 ### E.7 Abstention logic
 
 Final `evidence_status` is decided by the server, not taken from the model as is:
 
-1. **Retrieval gate (pre-LLM)**: if `max_dense_cos < τ_dense` **and** `query_term_coverage < 0.3` **and** no explicit page/label reference → return `insufficient` without calling Sonnet (saves cost on clearly off-topic questions). τ is calibrated on the dev questions (bge-small cosines cluster high; expected τ ≈ 0.55–0.65). Conservative by design: anything borderline goes to the model.
+1. **Retrieval gate (pre-LLM)**: if `max_dense_cos < τ_dense` **and** `query_term_coverage < 0.3` **and** no explicit page/label reference → return `insufficient` without calling the answer model (saves quota and cost on clearly off-topic questions). τ is calibrated on the dev questions (bge-small cosines cluster high; expected τ ≈ 0.55–0.65). Conservative by design: anything borderline goes to the model.
 2. **Model judgement**: the system prompt defines `sufficient` (every part of the question is directly supported), `partial` (some parts supported: answer those, state the missing parts in `missing_information`), `insufficient` (the specific entity/period/metric asked is not stated; a *similar* fact is not enough). The prompt includes near-miss examples (asked FY24, doc has FY25 → insufficient; asked "profit", doc says "revenue" → insufficient).
 3. **Verification**: E.6 downgrades.
 4. **Confidence floor**: `confidence < 0.4` with `sufficient` → `partial` + warning `low_confidence`.
@@ -537,8 +556,9 @@ Response `202 Accepted` (or `200` with `wait=true` / dedup):
     "total_ms": 21430,
     "stages_ms": {"validate": 35, "render": 1210, "text_layer": 180, "ocr": 2140, "layout": 95,
                   "tables": 410, "vlm_enrichment": 15800, "stitch_and_link": 40, "embed": 1320, "bm25": 60},
-    "llm": {"calls": 10, "input_tokens": 31250, "output_tokens": 11840, "cost_usd": 0.0091,
-            "by_model": {"claude-haiku-5-5": {"calls": 10, "cost_usd": 0.0091}}}
+    "llm": {"llm_call_count": 4, "input_tokens": 14200, "cached_tokens": 0, "output_tokens": 3900, "thinking_tokens": 600,
+            "cost_usd": 0.0153, "billed_usd": 0.0, "billing_tier": "free",
+            "by_model": {"gemini-3.5-flash-lite": {"calls": 4, "cost_usd": 0.0153, "billed_usd": 0.0}}}
   },
   "created_at": "2026-12-18T10:02:11Z", "ready_at": "2026-12-18T10:02:33Z"
 }
@@ -614,12 +634,14 @@ Response `200`:
   "warnings": [],
   "cache": "miss",
   "usage": {
-    "latency_ms": {"total": 7420, "analyze": 610, "retrieve": 48, "assemble": 35, "llm_answer": 6610, "verify": 22, "map_evidence": 18},
+    "latency_ms": {"total": 9420, "analyze": 3, "retrieve": 48, "assemble": 35, "llm_answer": 9200, "verify": 22, "map_evidence": 18},
+    "llm_call_count": 1, "input_tokens": 1731, "cached_tokens": 1793, "output_tokens": 344, "thinking_tokens": 283,
+    "cost_usd": 0.003784, "billed_usd": 0.0, "billing_tier": "free",
     "llm_calls": [
-      {"model": "claude-haiku-5-5", "purpose": "query_analysis", "input_tokens": 412, "output_tokens": 138, "cost_usd": 0.00011},
-      {"model": "claude-sonnet-5-5", "purpose": "answer", "input_tokens": 13820, "cache_read_input_tokens": 1950, "output_tokens": 1240, "cost_usd": 0.0402}
-    ],
-    "cost_usd": 0.0403
+      {"provider": "gemini", "model": "gemini-3.8-flash", "purpose": "answer", "input_tokens": 1731, "cached_tokens": 1793,
+       "output_tokens": 344, "thinking_tokens": 283, "image_input_tokens": 2184, "cost_usd": 0.003784, "billed_usd": 0.0,
+       "attempts": 1, "finish_reason": "STOP"}
+    ]
   }
 }
 ```
@@ -644,7 +666,7 @@ Also `GET /v1/queries/{query_id}`: stored trace (retrieved chunks with scores, p
 
 ### F.4 `GET /health` and `GET /metrics`
 
-`/health` → `{"status": "ok", "version": "0.1.0", "checks": {"db": "ok", "disk_free_mb": 51200, "embedding_model": "loaded", "anthropic_credentials": "present", "worker": "running", "queued_jobs": 0}}` (`503` if db/worker down). No live model call (keeps it free); `/health?deep=true` makes one tiny Haiku call.
+`/health` → `{"status": "ok", "version": "0.1.0", "checks": {"db": "ok", "disk_free_mb": 51200, "embedding_model": "loaded", "llm_provider": "gemini", "llm_credentials": "present", "worker": "running", "queued_jobs": 0}}` (`503` if db/worker down). Plain `/health` makes no model call. `/health?deep=true` checks the key and answer model with one tiny provider call (on Gemini, `count_tokens`, which uses no generation quota), adds today's quota per model (`used_today`, `remaining_today`, `resets_at`), and returns `503` if that call fails.
 
 `/metrics` → Prometheus text (§H).
 
@@ -685,7 +707,7 @@ Principle: **a document is never failed because of one page**, and a query never
 
 ### H.1 What is recorded
 
-- **Structured logs** (`structlog`, JSON, one line per event): `request_id`, `doc_id`, `job_id`/`query_id`, `stage`, `duration_ms`, `status`, `error_code`, and for model calls `model`, `purpose`, `input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`, `cost_usd`, `stop_reason`, `attempt`. Question text is logged at DEBUG only.
+- **Structured logs** (`structlog`, JSON, one line per event): `request_id`, `doc_id`, `job_id`/`query_id`, `stage`, `duration_ms`, `status`, `error_code`, and for model calls `provider`, `model`, `purpose`, `input_tokens`, `cached_tokens`, `cache_write_tokens`, `output_tokens`, `thinking_tokens`, `image_input_tokens`, `cost_usd`, `billed_usd`, `finish_reason`, `attempts`. Question text is logged at DEBUG only.
 - **SQLite tables**:
   - `stage_timings(owner_type, owner_id, stage, page, started_at, duration_ms, status, error_code)`; owner is a job or a query;
   - `llm_calls(id, owner_type, owner_id, model, purpose, input_tokens, cache_read_tokens, cache_write_tokens, output_tokens, cost_usd, latency_ms, stop_reason, error)`;
@@ -694,40 +716,45 @@ Principle: **a document is never failed because of one page**, and a query never
 
 ### H.2 Cost estimation
 
-`config/pricing.yaml` (USD per million tokens; verified against the Anthropic pricing page on build day):
+The build runs on the **Gemini API free tier**, so nothing is billed. Every response still reports what each call **would cost on the paid tier** (`cost_usd`), next to `billed_usd: 0.0` and `billing_tier: "free"`; that is the assignment's "approximate inference cost". `config/pricing.yaml` holds the paid list prices (Standard tier, checked on Google's pricing page on 2026-12-19), dated price periods, and each model's free-tier limits. Prices are USD per million tokens:
 
-| Model | Input | Output | Cache read | Cache write (5 min) | Notes |
+| Model | Input | Output (incl. thinking) | Cache read | Free tier (RPM / TPM / RPD) | Role |
 |---|---|---|---|---|---|
-| `claude-sonnet-5-5` | 2.00 | 10.00 | 0.10 | 2.50 | answering |
-| `claude-opus-5-5` | 4.00 | 20.00 | 0.20 | 5.00 | escalation only |
-| `claude-haiku-5-5` | 0.10 | 0.50 | 0.01 | 0.125 | enrichment, query analysis; prompts ≤ 100k tokens (above 100k: 0.50 / 2.50 / 0.05 / 0.625) |
-| local (`bge-small`, RapidOCR, reranker) | 0 | 0 | — | — | CPU time only, reported as latency |
+| `gemini-3.8-flash` | 0.75 (1.50 from 2027-01-01) | 3.75 (7.50 from 2027-01-01) | 0.075 (0.15) | 5 / 250K / 20 | answering |
+| `gemini-3.5-flash-lite` | 0.30 | 2.50 | 0.03 | 15 / 250K / 500 | enrichment |
+| `claude-sonnet-5-5` | 2.00 | 10.00 | 0.10 (+2.50 cache write) | paid only | answering (alternative) |
+| `claude-opus-5-5` | 4.00 | 20.00 | 0.20 (+5.00) | paid only | escalation (alternative) |
+| `claude-haiku-5-5` | 0.10 | 0.50 | 0.01 (+0.125) | paid only | enrichment (alternative) |
+| local (`bge-small`, RapidOCR, reranker) | 0 | 0 | — | — | CPU time only |
 
-(Values from the Anthropic pricing page, checked 2026-12-19. 1-hour cache writes cost more and are not used.)
+Each provider normalises usage per call (`app/llm/*_provider.py`):
 
-`usage.input_tokens` already **excludes** cached tokens; the total prompt size is `input_tokens + cache_creation_input_tokens + cache_read_input_tokens`. Per call:
+- **Gemini**: `input_tokens = prompt_token_count − cached_content_token_count` (the prompt count *includes* cached tokens), `cached_tokens = cached_content_token_count`, `output_tokens = candidates_token_count`, `thinking_tokens = thoughts_token_count` (reported separately and **billed as output**).
+- **Claude**: `input_tokens` already excludes cached tokens; `cached_tokens = cache_read_input_tokens`, `cache_write_tokens = cache_creation_input_tokens`; thinking is inside `output_tokens`, so `thinking_tokens = 0`.
 
-`cost = input_tokens × p_in + cache_read_input_tokens × p_cache_read + cache_creation_input_tokens × p_cache_write + output_tokens × p_out`
+`cost_usd = input_tokens × p_in + cached_tokens × p_cache_read + cache_write_tokens × p_cache_write + (output_tokens + thinking_tokens) × p_out`, using the prices in force on the call date. `billed_usd` is 0 on the free tier, and equals `cost_usd` on a paid provider.
 
-(thinking tokens are billed as output and are included in `output_tokens`). The §F.3 example follows this formula: 13,820 × 2 + 1,950 × 0.10 + 1,240 × 10 per MTok = $0.0402, plus $0.00011 for Haiku = $0.0403. `app/llm/cost.py` has a unit test that checks the formula against that example.
+Worked example, from the live M2.5 check (`gemini-3.8-flash`, 2026-12-18): 1,731 input + 1,793 cached + 344 output + 283 thinking tokens → 1,731 × 0.75 + 1,793 × 0.075 + (344 + 283) × 3.75 per MTok = **$0.003784**, `billed_usd` 0. The Claude example is kept: 13,820 × 2 + 1,950 × 0.10 + 1,240 × 10 per MTok = $0.0402. `tests/test_cost_calc_numbers.py` checks both formulas, the dated prices and the Haiku long-context tier.
 
-**Expected cost:**
+**Expected usage (Gemini):**
 
-| Item | Tokens (typical) | Cost |
-|---|---|---|
-| Ingestion, per page (Haiku 5.5) | ~3.5k in (image + text) / ~1k out | ~$0.0009 |
-| Ingestion, 50-page document | — | **~$0.045** |
-| Query analysis (Haiku 5.5) | 0.4k / 0.15k | ~$0.0001 |
-| Answer (Sonnet 5.5), 4 pages | ~15k in (2k cached) / ~1.5k out incl. thinking | ~$0.041 |
-| Repair round (≈ 30% of questions) | +~15k / 1k | +$0.04 |
-| **Per question (average)** | — | **~$0.05** (p95 ≈ $0.12 with escalation to Opus 5.5) |
+| Item | Calls | Tokens (typical) | Paid-tier equivalent |
+|---|---|---|---|
+| Ingestion, page needing enrichment (Flash-Lite) | 1 | ~2.5k in (1 image + text) / ~1k out | ~$0.003 |
+| Ingestion, plain text page | 0 | — | $0 |
+| Ingestion, 50-page report (~15 visual/scanned pages) | ~15 | — | ~$0.045 |
+| Answer (Flash), 4 pages | 1 | ~6k in (part cached) / ~0.4k out + ~0.3k thinking | ~$0.007 |
+| Repair round (≈ 20% of questions) | +1 | +~6k / 0.7k | +$0.007 |
+| **Per question (average)** | **~1.2** | — | **~$0.008**, billed $0 |
+
+The binding constraint is the **daily request allowance**, not money: 20 answer calls a day on `gemini-3.8-flash` is about 16 questions a day at 1.2 calls each, plus 500 enrichment calls a day.
 
 ### H.3 Where metrics are exposed
 
 - Every query response: `usage` block (per-stage latency, per-call tokens and cost).
 - `GET /documents/{id}`: ingestion stages and cost.
 - `GET /metrics` (Prometheus): `die_requests_total{endpoint,status}`, `die_stage_duration_seconds{pipeline,stage}` (histogram), `die_llm_tokens_total{model,purpose,kind}`, `die_llm_cost_usd_total{model,purpose}`, `die_llm_errors_total{model,error}`, `die_ingest_pages_total{kind}`, `die_abstentions_total{reason}`, `die_verification_failures_total{check}`.
-- **Eval report**: per-question latency and cost columns, plus a summary block with p50/p95 latency per stage, total and mean cost per question, ingestion cost per document, retries/escalations count.
+- **Eval report**: per-question latency, call-count and cost columns, plus a summary block with p50/p95 latency per stage, calls per question, paid-tier-equivalent cost per question (billed $0), ingestion calls and cost per document, retries/escalations count, and requests used per model per day.
 
 ---
 
@@ -819,18 +846,19 @@ Reported metrics per question and in aggregate:
 - **Status correct** (`evidence_status` matches);
 - **Evidence grounded** (all evidence items `verified: true`, and at least one bbox inside the expected page);
 - **Overall PASS** = answer correct ∧ status correct ∧ page recall = 1.
-- **Optional LLM judge** (Sonnet 5.5, rubric: correctness vs expected answer, faithfulness to quoted evidence) used only as a secondary column for free-text answers. Limitations noted in the report: judge bias toward fluent answers, shares a model family with the system, non-deterministic; rule-based checks are authoritative.
+- **Optional LLM judge** (off by default on the free tier, since it would double the answer-model calls; the answer model when enabled, rubric: correctness vs expected answer, faithfulness to quoted evidence) used only as a secondary column for free-text answers. Limitations noted in the report: judge bias toward fluent answers, shares a model family with the system, non-deterministic; rule-based checks are authoritative.
 
 ### I.4 Evaluation script
 
 `python -m eval.run_eval --base-url http://localhost:8000 --questions eval/questions.yaml --out eval/results/`
 
-1. Upload every doc in `eval/docs/` with `wait=true`; record ingestion stats.
-2. Run every question (sequentially by default, `--concurrency 3` optional); store the raw response JSON in `eval/results/raw/{id}.json`.
+0. **Quota check first**: estimate the requests the run needs (pages that will be enriched, i.e. not already in the enrichment cache, plus ~1.2 per question not already answered) and compare them with today's remaining allowance per model (`GET /health?deep=true`). Refuse to start if the run would exceed it, unless `--force` is passed. Flags: `--resume` skips questions that already have a stored response from the same pipeline version, so a run cut short by the quota continues the next day; `--only <categories>` runs a subset. Answers are cached on (document, question, pipeline version), so re-scoring never calls the model.
+1. Upload every doc in `eval/docs/` with `wait=true`; record ingestion stats (calls, tokens, paid-tier-equivalent cost).
+2. Run every question sequentially (the 5 RPM limit makes concurrency pointless); store the raw response JSON in `eval/results/raw/{id}.json`.
 3. Score with `eval/scoring.py`.
 4. Write `eval/results/results.csv` and `eval/results/REPORT.md` (the assignment requires, per question: expected answer, actual answer, evidence and pass/fail; all four are mandatory columns):
-   - summary: pass rate overall and per category, citation precision/recall, abstention precision/recall (on I* questions and on answerable questions wrongly abstained), p50/p95 latency, mean/total cost, ingestion cost per doc;
-   - table: `ID | Category | Question | Expected | Actual | Evidence (page: quote/visual) | Pages cited | Status | PASS/FAIL | Latency s | Cost $`;
+   - summary: pass rate overall and per category, citation precision/recall, abstention precision/recall (on I* questions and on answerable questions wrongly abstained), p50/p95 latency, calls per question, mean/total paid-tier-equivalent cost (billed $0), ingestion calls and cost per doc, requests used per model;
+   - table: `ID | Category | Question | Expected | Actual | Evidence (page: quote/visual) | Pages cited | Status | PASS/FAIL | Latency s | Calls | Cost $ (paid-tier equiv.)`;
    - failure analysis section (filled by hand after the run);
    - edge-case API test results;
    - 2–3 evidence screenshots (page images with highlighted bboxes from the `highlight` endpoint).
@@ -877,7 +905,7 @@ Reported metrics per question and in aggregate:
 │   │   ├── layout.py             # columns, reading order, headers/footers, headings, sidebars
 │   │   ├── tables.py             # find_tables → grid, header paths, units, stitching
 │   │   ├── figures.py            # regions, captions, label index
-│   │   ├── enrich.py             # Haiku page enrichment + reconcile
+│   │   ├── enrich.py             # page enrichment (only pages that need it) + reconcile
 │   │   └── chunking.py
 │   ├── retrieval/
 │   │   ├── embed.py              # fastembed wrapper (singleton)
@@ -885,17 +913,21 @@ Reported metrics per question and in aggregate:
 │   │   ├── search.py             # hybrid search, RRF, rerank, page selection & expansion
 │   │   └── tokenize.py
 │   ├── qa/
-│   │   ├── analyze.py            # regex + Haiku query analysis
+│   │   ├── analyze.py            # regex query analysis (LLM analysis optional, off by default)
 │   │   ├── context.py            # context assembly + token budget
-│   │   ├── answer.py             # Sonnet call, repair/extra-pages/escalation loop
+│   │   ├── answer.py             # answer call, repair loop (extra pages / escalation optional)
 │   │   ├── calculator.py         # safe AST evaluator + units
 │   │   ├── numbers.py            # number/unit normalisation
 │   │   ├── verify.py             # grounding checks
 │   │   ├── status.py             # abstention + ambiguity policy
 │   │   └── evidence.py           # bbox mapping
 │   ├── llm/
-│   │   ├── client.py             # Anthropic client, structured-output helper, refusal/fallback handling, fault injection
-│   │   └── cost.py               # pricing table + usage accounting
+│   │   ├── base.py               # provider interface, content parts, errors, usage records
+│   │   ├── client.py             # facade: provider choice, free-tier limiter, bounded retry, cost recording, fault injection
+│   │   ├── gemini_provider.py    # google-genai: generate_content, JSON schema, finish reasons, 429 parsing, box_2d
+│   │   ├── anthropic_provider.py # anthropic: messages.parse, refusal fallback, pixel boxes
+│   │   ├── ratelimit.py          # per-model RPM/TPM buckets + daily counter (midnight Pacific)
+│   │   └── cost.py               # pricing table (dated periods) + usage accounting
 │   └── observability/
 │       ├── logging.py            # structlog config, request_id middleware
 │       ├── metrics.py            # prometheus collectors
@@ -922,7 +954,7 @@ Reported metrics per question and in aggregate:
     └── conftest.py
 ```
 
-**README sections** (mapped to the assignment's deliverables): 1. What it does (answer contract example, the assignment's own Q4 example) · 2. Quickstart and setup (`uv sync`, `ant auth login` or set `ANTHROPIC_API_KEY`, `uv run uvicorn app.main:app`, or `docker compose up`) · 3. API usage with `curl` examples · 4. Architecture (diagram + brief design decisions) · 5. **Key trade-offs** (hybrid vs parse-first vs vision-first; hosted Claude vs local VLM; Haiku for ingestion vs Sonnet for answering; CPU-only text surrogates vs ColPali; PyMuPDF's AGPL licence; heuristic layout vs learned layout; cost vs accuracy of the repair loop) · 6. How grounding works (element IDs, verification, bboxes) · 7. Evaluation results (summary table + link to `eval/results/REPORT.md`) · 8. Latency, failures and cost (observability) · 9. Reliability behaviour (error codes) · 10. Limitations: known failure cases, constraints, improvements · 11. Configuration reference.
+**README sections** (mapped to the assignment's deliverables): 1. What it does (answer contract example, the assignment's own Q4 example) · 2. Quickstart and setup (`uv sync`, a free Gemini key from Google AI Studio in `.env` as `GEMINI_API_KEY`; or `LLM_PROVIDER=anthropic` with `ant auth login` / `ANTHROPIC_API_KEY`, `uv run uvicorn app.main:app`, or `docker compose up`) · 3. API usage with `curl` examples · 4. Architecture (diagram + brief design decisions) · 5. **Key trade-offs** (hybrid vs parse-first vs vision-first; hosted Claude vs local VLM; Haiku for ingestion vs Sonnet for answering; CPU-only text surrogates vs ColPali; PyMuPDF's AGPL licence; heuristic layout vs learned layout; cost vs accuracy of the repair loop) · 6. How grounding works (element IDs, verification, bboxes) · 7. Evaluation results (summary table + link to `eval/results/REPORT.md`) · 8. Latency, failures and cost (observability) · 9. Reliability behaviour (error codes) · 10. Limitations: known failure cases, constraints, improvements · 11. Configuration reference.
 
 ---
 
@@ -948,7 +980,7 @@ flowchart TB
         layout["Layout: columns, reading order, headers/footers, headings, sidebars"]
         tables["Tables: find_tables grid, merged cells, header paths, units"]
         figs["Figure regions: images + drawing clusters, captions"]
-        enrich["Page enrichment: Claude Haiku 5.5 (summary, chart data, diagram graph, scanned transcription)"]
+        enrich["Page enrichment, only pages that need it: Gemini 3.5 Flash-Lite (summary, chart data, diagram graph, scanned transcription)"]
         docpass["Document passes: header/footer repetition, cross-page table stitching, label + mention index, outline"]
         chunk["Chunking + metadata (text, table, row, figure, page summary)"]
         embed["Embed: bge-small via fastembed"]
@@ -962,15 +994,15 @@ flowchart TB
     end
 
     subgraph qa["Query pipeline"]
-        analyze["Query analysis: regex + Claude Haiku 5.5 (types, sub-queries, refs)"]
+        analyze["Query analysis: regex (types, refs, periods)"]
         gate{"Retrieval gate: any relevant evidence?"}
         retrieve["Hybrid retrieval: BM25 + dense, RRF, optional rerank, label/page direct hits"]
         select["Page selection + expansion: table groups, figure mentions, neighbours"]
         ctx["Context: page images + element list + cached doc outline"]
-        llm["Answer: Claude Sonnet 5.5, structured JSON, adaptive thinking"]
+        llm["Answer: Gemini 3.8 Flash, structured JSON, thinking (Claude Sonnet 5.5 alternative)"]
         calc["Safe calculator (Python AST) with units"]
         verify{"Grounding verification passed?"}
-        repair["Repair / add pages / escalate to Claude Opus 5.5 (bounded)"]
+        repair["One repair round (extra pages / escalation optional, off on free tier)"]
         status["Status policy: sufficient / partial / insufficient, ambiguity"]
         bbox["Evidence to bboxes: search_for, table cells, OCR lines, figure regions"]
         resp["Answer contract JSON"]
@@ -1019,9 +1051,10 @@ Principle: get a **thin end-to-end path working by hour ~4**, put the eval harne
 |---|---|---|---|---|
 | M0 | Scaffold: `uv` project, config, FastAPI app, SQLite schema, error envelope, structlog, `/health` | 0.5 | 0.5 | `uvicorn` serves `/health` |
 | M1 | Ingestion core: validation + error codes, render, text layer, scanned classifier + RapidOCR, basic reading order, text chunks with bboxes, embeddings + BM25, background worker + job status | 2.0 | 2.5 | Upload a PDF → `ready`, chunks in DB |
-| M2 | QA thin path: hybrid retrieval + RRF, page selection, context with page images + element list, Sonnet 5.5 structured output, answer contract response, evidence → element bbox | 1.5 | 4.0 | **End-to-end answer with page + bbox** |
-| M3 | Eval harness: synthetic PDF generator, fixtures, `questions.yaml` (30), scoring, `run_eval.py`, first baseline run | 1.25 | 5.25 | Baseline report generated |
-| M4 | Multimodal layer: Haiku page enrichment (charts, diagrams, scanned transcription), figure/caption/label index, `find_tables` grids with header paths + units, cross-page stitching, row chunks, doc outline | 2.0 | 7.25 | Chart/table/diagram questions pass |
+| M2 | QA thin path: hybrid retrieval + RRF, page selection, context with page images + element list, answer-model structured output, answer contract response, evidence → element bbox | 1.5 | 4.0 | **End-to-end answer with page + bbox** |
+| M2.5 | Provider switch to the Gemini free tier: provider interface, `GeminiProvider` (default) + `AnthropicProvider`, free-tier limiter + `QUOTA_EXHAUSTED`, call counts and paid-tier-equivalent cost in responses, docs | 1.0 | 5.0 | Live M2 check passes on Gemini; tests offline |
+| M3 | Eval harness: synthetic PDF generator, fixtures, `questions.yaml` (30), scoring, `run_eval.py` with quota estimate, `--resume`, `--only`, `--force`, first baseline run | 1.25 | 6.25 | Baseline report generated |
+| M4 | Multimodal layer: page enrichment for pages that need it (charts, diagrams, scanned transcription), figure/caption/label index, `find_tables` grids with header paths + units, cross-page stitching, row chunks, doc outline | 2.0 | 7.25 | Chart/table/diagram questions pass |
 | M5 | Trust layer: query analysis + sub-queries, calculator, verification + repair loop, abstention gate + status policy, ambiguity policy, quote → sub-element bboxes | 1.5 | 8.75 | Numeric, abstention, cross-page questions pass |
 | M6 | Reliability + observability: per-stage timings, `llm_calls` + cost, `/metrics`, refusal/timeout/429 handling, fault injection, injection warning, edge-case tests | 1.0 | 9.75 | Edge-case tests pass; costs in responses |
 | M7 | Tune on dev questions (thresholds, prompts, page cap), final eval run, failure analysis | 1.0 | 10.75 | `REPORT.md` final |
@@ -1029,13 +1062,13 @@ Principle: get a **thin end-to-end path working by hour ~4**, put the eval harne
 
 **Cut first (in this order) if time runs short:**
 1. Cross-encoder reranker (RRF alone is fine at this scale).
-2. Opus 5.5 escalation (keep the repair round).
+2. Escalation (already off on the Gemini free tier; keep the repair round).
 3. Prometheus `/metrics` (keep SQLite tables + `usage` in responses + report).
 4. Docker files (keep `uv` quickstart).
 5. Highlight-image endpoint and screenshots.
 6. Real-world ResNet PDF questions (keep the synthetic doc, which covers every capability).
 7. LLM judge column.
-8. Haiku query analysis (fall back to regex + full question retrieval; cross-page suffers slightly).
+8. LLM query analysis (already off by default since M2.5; regex + full-question retrieval).
 9. Answer cache and enrichment cache.
 
 **Non-negotiable:**
@@ -1046,6 +1079,8 @@ Principle: get a **thin end-to-end path working by hour ~4**, put the eval harne
 - Per-stage latency and per-request cost recorded.
 - ≥ 20 evaluated questions covering every capability, including abstention, with the results table.
 - README with setup, diagram, decisions, limitations.
+
+**Eval runs under the free tier**: the schedule changes from "baseline, two progress runs, final" to **baseline + final**, with dev-question tuning spread over the remaining daily allowance. With 20 answer calls a day, a full 33-question run (≈ 40 calls) spans two or three quota days; `--resume` continues it after the midnight-Pacific reset.
 
 Deadline handling (48 h): build in two sessions (M0–M4, then M5–M8), leaving ≥ 12 h of slack before the deadline for a final clean-clone test and an eval re-run.
 
@@ -1067,8 +1102,11 @@ Deadline handling (48 h): build in two sessions (M0–M4, then M5–M8), leaving
 | Non-English / non-Latin scripts | English-only embedding model, OCR model trained mostly on English/Chinese | Config switch to `bge-m3`; OCR language packs |
 | Cross-document questions | Not supported (queries are per document) | Future `POST /v1/query` with `doc_ids[]` |
 | Single-process worker | Job lost on crash (re-upload resumes via caches); limited throughput | Redis/RQ workers in future |
-| Hosted-model dependency | Outages and rate limits; documents leave the machine for the Claude API | Retries, fallbacks, clear 429/503; local VLM option in future |
-| Cost at scale | ~$0.05/question, ~$0.001/page | Prompt caching, answer cache, retrieval gate; Batch API for bulk ingestion (50% cheaper, async) |
+| Hosted-model dependency | Outages and rate limits; documents leave the machine for the model API | Bounded retries, clear 429/503; `LLM_PROVIDER` switch; local VLM option in future |
+| **Free-tier request limits** (Gemini) | 20 answer calls a day on `gemini-3.8-flash` (≈ 16 questions), 500 enrichment calls a day; per-minute limits of 5 and 15; **no guaranteed capacity** (Google states limits are not guaranteed) | Limiter fails fast with `QUOTA_EXHAUSTED` + reset time; ~1.2 calls per question; enrichment only where needed; caches; `--resume` for the eval; switch to `gemini-3.5-flash-lite` (500 a day) or a paid tier / Claude for volume |
+| **Free-tier data use** (Gemini) | Google may use prompts and responses on unpaid services to improve its products, and human reviewers may read them | Stated in the README; use a paid tier or `LLM_PROVIDER=anthropic` for confidential documents |
+| Free-tier quota is counted locally per data directory | A second deployment with its own `data/` does not see the first one's usage | The server's per-day 429 is detected and marks the local counter exhausted |
+| Cost at scale | Free tier: $0 but quota-bound. Paid-tier equivalent ~$0.008/question and ~$0.003 per enriched page on Gemini (~$0.05/question on Claude) | Implicit caching, answer cache, retrieval gate, enrichment only where needed; Batch API for bulk ingestion (50% cheaper, async) |
 | Eval set built by the same engineer | Optimistic results | Dev/test split; real-world PDF included; failure analysis written honestly |
 
 ### M.2 Improvements (with expected payoff)
@@ -1089,14 +1127,14 @@ Deadline handling (48 h): build in two sessions (M0–M4, then M5–M8), leaving
 
 1. **Hybrid architecture**: parse every page into elements with bboxes, *and* let a VLM read the real page images at answer time. Scored 4.45/5 against 3.50 (parse-first) and 3.05 (vision-first) on the grading weights.
 2. **PyMuPDF** for validation, rendering, words, tables (`find_tables`), image/drawing regions, page labels and quote → rectangle search.
-3. **Per-page** scanned detection; **RapidOCR** (pip-only, CPU) for line boxes; Claude Haiku 5.5 transcription for degraded scans.
-4. **Claude Haiku 5.5 page enrichment** at ingestion (~$0.001/page): page summaries, chart data series, diagram node/edge graphs, scanned-table HTML. This makes visual content searchable without a GPU.
+3. **Per-page** scanned detection; **RapidOCR** (pip-only, CPU) for line boxes; enrichment-model (Gemini 3.5 Flash-Lite) transcription for degraded scans.
+4. **Page enrichment** at ingestion by Gemini 3.5 Flash-Lite (free tier; only pages with visuals, tables or poor text): page summaries, chart data series, diagram node/edge graphs, scanned-table HTML. This makes visual content searchable without a GPU.
 5. **Tables**: grid JSON with spans, flattened multi-level headers, units, cross-page stitching into logical tables, plus per-row chunks.
 6. **Retrieval**: `bm25s` + `bge-small` (fastembed) fused with RRF, label/page direct hits, sub-query decomposition, page expansion; 4 pages (6 for cross-page).
-7. **Answering**: Claude Sonnet 5.5 with page images + numbered element list + cached document outline, structured JSON output, adaptive thinking at medium effort.
+7. **Answering**: Gemini 3.8 Flash (free tier; Claude Sonnet 5.5 via `LLM_PROVIDER=anthropic`) with page images + numbered element list + document outline, structured JSON output, thinking at medium.
 8. **The model cites element IDs and quotes; the server owns bboxes**, resolved to sub-paragraph, table-cell or figure regions.
 9. **Arithmetic in Python** (safe AST evaluator with units); the model only supplies cited operands.
-10. **Deterministic verification** (IDs, quotes, numbers, cells), then one repair round, one extra-pages round, and optional Opus 5.5 escalation; failing claims are downgraded, never shown as verified.
+10. **Deterministic verification** (IDs, quotes, numbers, cells), then one repair round (extra-pages round and escalation configurable, off by default on the free tier); failing claims are downgraded, never shown as verified.
 11. **Abstention** = retrieval gate + model sufficiency judgement with near-miss rules + verification; ambiguity is answered with a stated assumption, or a clarification request when interpretations diverge.
 12. **FastAPI** with async ingestion jobs (202 + status, `wait=true` option), stable error codes, `?format=text` contract view, SQLite + local files + per-doc FAISS.
 13. **Observability**: per-stage timings, per-call tokens and cost from `pricing.yaml`, returned in every response and exposed at `/metrics`; about **$0.05 per question** and **$0.045 per 50-page document**.
@@ -1128,3 +1166,17 @@ Deadline handling (48 h): build in two sessions (M0–M4, then M5–M8), leaving
 | 2026-12-19 | — (confirmed, unchanged) | Sonnet 5.5 / Opus 5.5 can't disable thinking (adaptive + `output_config.effort`); forced `tool_choice` 400s, so structured outputs via `client.messages.parse()` / `output_config.format`; server-side refusal fallback on Sonnet 5.5 and Opus 5.5 only (Haiku 5.5 has none); citations can't be combined with structured outputs; minimum cacheable prompt is 512 tokens | Checked against the current API reference |
 | 2026-12-19 | §G.3 (worker) | Ingestion worker runs one document at a time; every PyMuPDF call goes through a process-wide `MUPDF_LOCK` | PyMuPDF is not thread-safe; per-page LLM enrichment still runs in parallel outside the lock |
 | 2026-12-19 | §J (deps) | `anthropic` pinned `>=2.0,<3` (2.23.0 installed, API version 2026-10-21); `ANTHROPIC_API_KEY` may also come from `.env` (held as a `SecretStr`, exported to the SDK, never logged) | Current SDK major version; no code affected since we send no sampling parameters |
+| 2026-12-19 | §A.3, §B, §C, §C.1, §D.2, §E.1, §E.3, §E.6–E.7, §F, §H, §I.4, §J, §K, §L, §M | **M2.5: model provider switched to the Gemini API free tier** (`LLM_PROVIDER=gemini`, default); Claude kept as `AnthropicProvider` (`LLM_PROVIDER=anthropic`). One provider interface in `app/llm/`; nothing else imports an SDK | User decision: the project must cost $0 |
+| 2026-12-19 | §C.1 (verified) | SDK `google-genai` 3.12.0, `client.models.generate_content`; key from `GEMINI_API_KEY`; images via `types.Part.from_bytes(..., media_resolution=...)`; `system_instruction`; `response_mime_type` + `response_json_schema`; `ThinkingConfig(thinking_level=...)`; `usage_metadata` (`prompt_token_count` includes `cached_content_token_count`; `thoughts_token_count` separate) | SDK README and source; live calls |
+| 2026-12-19 | §C, pricing.yaml (verified) | Free-tier limits on this project (AI Studio rate-limit page): `gemini-3.8-flash` 5 RPM / 250K TPM / 20 RPD; `gemini-3.5-flash-lite` 15 / 250K / 500; Pro-class (`gemini-3.1-pro`) 0. Answer model `gemini-3.8-flash`, enrichment model `gemini-3.5-flash-lite`, escalation empty and off | `models.list()` + live limits; Google's rate-limits page lists no text-model rows |
+| 2026-12-19 | §D.2 step 9 (verified) | **Fix 3 reversed for Gemini**: boxes requested as `box_2d` `[ymin, xmin, ymax, xmax]` on 0–1000 and converted with `x_pt = xmin / 1000 × page_width_pt`; Claude keeps pixel boxes; conversion per provider (`box_to_pt`) | Google's image-understanding docs: Gemini is trained on this convention |
+| 2026-12-19 | §C.1, §E.3 (measured) | Gemini image tokens are fixed per `media_resolution`, independent of pixel size: LOW 266, MEDIUM 532, HIGH 1,092, ULTRA_HIGH 2,184 (`count_tokens`, `gemini-3.8-flash`). Pages at HIGH, chart/scanned pages at ULTRA_HIGH (per part). Budget cap ~25k input tokens | Claude's `ceil(w/28) × ceil(h/28)` does not apply |
+| 2026-12-19 | §C.1 (verified) | `response_json_schema` gets the Pydantic schema with `$ref`s inlined and `title`/`default` dropped; nullable via `anyOf`; strict Pydantic validation after parsing; offline unit test builds each schema into the SDK request body | Gemini supports a JSON Schema subset; unsupported keywords are ignored, not enforced |
+| 2026-12-19 | §C.1, §G (verified) | Blocks: `prompt_feedback.block_reason` or `finish_reason` SAFETY/PROHIBITED_CONTENT/BLOCKLIST/SPII/RECITATION/IMAGE_* → `MODEL_REFUSED`; `MAX_TOKENS` → retry with 2× limit | SDK `FinishReason` / `BlockedReason` enums |
+| 2026-12-19 | §C.1, §G (verified) | 429 → `errors.ClientError` (code 429, `RetryInfo.retryDelay`, `QuotaFailure.quotaId`); the SDK does not retry unless given `HttpRetryOptions`. One bounded wrapper policy (≤ 4 attempts, honours the server delay); a per-day quota id → `QUOTA_EXHAUSTED` (429 + `resets_at`) | SDK `_api_client.retry_args`: no options → one attempt |
+| 2026-12-19 | §C.1, §M (verified) | Implicit caching automatic on Gemini 2.5+ (min 4,096 tokens on 3.8 Flash), reported as `cached_content_token_count` (1,793 observed live); no explicit caching built. Free-tier data use: content may improve Google products and be read by human reviewers | Google caching docs and Gemini API terms |
+| 2026-12-19 | §H.2 | `cost_usd` = paid-tier list price (`gemini-3.8-flash` $0.75 / $3.75 / $0.075 cache through 2026-12-31, doubling from 2027-01-01; Flash-Lite $0.30 / $2.50 / $0.03); thinking billed as output; `billed_usd` 0, `billing_tier` "free"; dated price periods in `pricing.yaml` | Assignment asks for approximate inference cost; Google pricing page |
+| 2026-12-19 | §E.1, §E.6 | LLM query analysis off (`USE_LLM_QUERY_ANALYSIS=false`); extra-pages round and escalation off by default; target ≈ 1.2 answer calls per question; call counts in every query response and ingestion status | Free-tier daily request limits |
+| 2026-12-19 | §D.2 step 8 | Enrichment only for pages with visuals/tables, scanned pages or poor text layers; plain pages get a local summary; concurrency capped at RPM | Free-tier daily request limits |
+| 2026-12-19 | §I.4, §L | `run_eval.py` estimates requests and refuses to exceed today's allowance without `--force`; `--resume`, `--only`; eval schedule = baseline + final, tuning spread over the allowance | Free-tier daily request limits |
+| 2026-12-19 | tests | Tests blank the Gemini key and block model-API hostnames at the socket level | Tests read `.env`; the first M2.5 test run made one `count_tokens` call to Google before this guard existed |

@@ -136,7 +136,7 @@ async def get_document(doc_id: str):
             if job and job.get("started_at") and doc.get("ready_at") else None,
             "stages_ms": repo.stage_totals("job", job["job_id"]) if job else {},
             "failures": repo.stage_failures("job", job["job_id"]) if job else [],
-            "llm": repo.llm_totals("job", job["job_id"]) if job else {},
+            "llm": _llm_summary(job),
         },
         "created_at": _iso(doc["created_at"]),
         "ready_at": _iso(doc.get("ready_at")),
@@ -179,3 +179,10 @@ def _iso(ts: float | None) -> str | None:
     if not ts:
         return None
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ts))
+
+
+def _llm_summary(job: dict | None) -> dict:
+    t = repo.llm_totals("job", job["job_id"]) if job else {"calls": 0}
+    t["llm_call_count"] = t.get("calls", 0)
+    t["billing_tier"] = "free" if get_settings().llm_provider == "gemini" else "paid"
+    return t

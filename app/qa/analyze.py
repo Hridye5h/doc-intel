@@ -42,6 +42,13 @@ def analyze(doc: dict, question: str, calls: CallLog | None = None) -> dict:
     page_refs, label_refs = parse_refs(question, labels)
     base = regex_analysis(question)
     s = get_settings()
+    if not s.use_llm_query_analysis:
+        result = base
+        if len(set(page_refs)) > 1 and "cross_page" not in result["question_types"]:
+            result["question_types"].append("cross_page")
+        result["page_refs"] = sorted(set(p for p in page_refs if p > 0))
+        result["label_refs"] = label_refs
+        return result
     try:
         prompt = (s.prompts_dir / "analyze_query.md").read_text(encoding="utf-8")
         outline = "\n".join(f"p.{o['page']}: {o['summary'][:160]}" for o in (doc.get("outline") or [])[:80])

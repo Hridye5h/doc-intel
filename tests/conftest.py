@@ -13,6 +13,24 @@ os.environ.setdefault("LOG_LEVEL", "WARNING")
 os.environ["ANTHROPIC_API_KEY"] = ""
 os.environ["ANTHROPIC_BASE_URL"] = "http://127.0.0.1:9"
 os.environ["LLM_MAX_RETRIES"] = "0"
+os.environ["LLM_PROVIDER"] = "gemini"
+os.environ["GEMINI_API_KEY"] = ""  # environment beats .env, so the real key is never loaded in tests
+os.environ["GOOGLE_API_KEY"] = ""
+
+# Hard guard: no test may reach a model API, whatever the configuration.
+import socket  # noqa: E402
+
+_BLOCKED_HOSTS = ("googleapis.com", "anthropic.com", "generativelanguage")
+_real_getaddrinfo = socket.getaddrinfo
+
+
+def _guarded_getaddrinfo(host, *args, **kwargs):
+    if isinstance(host, str) and any(b in host for b in _BLOCKED_HOSTS):
+        raise OSError(f"network access to {host} is blocked in tests")
+    return _real_getaddrinfo(host, *args, **kwargs)
+
+
+socket.getaddrinfo = _guarded_getaddrinfo
 
 
 @pytest.fixture(scope="session")

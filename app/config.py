@@ -15,16 +15,20 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=PROJECT_ROOT / ".env", env_file_encoding="utf-8", extra="ignore")
 
     # Models (exact IDs, no date suffix)
-    answer_model: str = "claude-sonnet-5-5"
-    enrich_model: str = "claude-haiku-5-5"
-    escalation_model: str = "claude-opus-5-5"
+    # Models: empty means "the provider's default" (see PROVIDER_DEFAULTS). Exact IDs only.
+    answer_model: str = ""
+    enrich_model: str = ""
+    escalation_model: str = ""
     answer_effort: str = "medium"
     enrich_effort: str = "low"
     answer_max_tokens: int = 16000
     enrich_max_tokens: int = 8000
     llm_timeout_s: float = 60.0
     llm_max_retries: int = 4
-    escalate_on_failure: bool = True
+    escalate_on_failure: bool = False  # off by default: every call uses free-tier quota
+    enable_extra_pages_round: bool = False
+    use_llm_query_analysis: bool = False  # regex analysis only (saves one call per question)
+    llm_wrapper_retries: int = 4  # attempts for 429/5xx in our wrapper (the Gemini SDK does not retry by default)
     use_refusal_fallback: bool = True
 
     # Storage
@@ -63,6 +67,9 @@ class Settings(BaseSettings):
     pricing_file: Path = PROJECT_ROOT / "config" / "pricing.yaml"
     prompts_dir: Path = PROJECT_ROOT / "config" / "prompts"
     pipeline_version: str = "1"
+    llm_provider: str = "gemini"  # gemini | anthropic
+    quota_timezone: str = "America/Los_Angeles"  # Gemini daily quotas reset at midnight Pacific
+    gemini_api_key: SecretStr | None = None  # read from .env; never logged or printed
     anthropic_api_key: SecretStr | None = None  # read from .env if present; exported for the SDK, never logged
 
     @property
@@ -74,11 +81,25 @@ class Settings(BaseSettings):
         return self.data_dir / "docs"
 
 
+PROVIDER_DEFAULTS = {
+    "gemini": {"answer_model": "gemini-3.8-flash", "enrich_model": "gemini-3.5-flash-lite", "escalation_model": ""},
+    "anthropic": {"answer_model": "claude-sonnet-5-5", "enrich_model": "claude-haiku-5-5",
+                  "escalation_model": "claude-opus-5-5"},
+}
+
+
 @lru_cache
 def get_settings() -> Settings:
     import os
 
     s = Settings()
+    if s.llm_provider not in PROVIDER_DEFAULTS:
+        raise ValueError(f"LLM_PROVIDER must be one of {sorted(PROVIDER_DEFAULTS)}")
+    for field, default in PROVIDER_DEFAULTS[s.llm_provider].items():
+        if not getattr(s, field):
+            setattr(s, field, default)
+    if not s.escalation_model:
+        s.escalate_on_failure = False
     if s.anthropic_api_key and s.anthropic_api_key.get_secret_value() and not os.environ.get("ANTHROPIC_API_KEY"):
         os.environ["ANTHROPIC_API_KEY"] = s.anthropic_api_key.get_secret_value()  # the SDK reads credentials from the environment
     return s

@@ -224,31 +224,56 @@ def find_cached_query(cache_key: str) -> dict | None:
 def insert_llm_call(owner_type: str, owner_id: str, call: dict) -> None:
     with connect() as c:
         c.execute("INSERT INTO llm_calls(owner_type, owner_id, model, purpose, input_tokens, cache_read_tokens,"
-                  " cache_write_tokens, output_tokens, cost_usd, latency_ms, stop_reason, error, created_at)"
-                  " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                  " cache_write_tokens, output_tokens, thinking_tokens, cost_usd, billed_usd, provider, latency_ms,"
+                  " stop_reason, error, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                   (owner_type, owner_id, call.get("model"), call.get("purpose"), call.get("input_tokens", 0),
-                   call.get("cache_read_input_tokens", 0), call.get("cache_creation_input_tokens", 0),
-                   call.get("output_tokens", 0), call.get("cost_usd", 0.0), call.get("latency_ms"),
-                   call.get("stop_reason"), call.get("error"), time.time()))
+                   call.get("cached_tokens", 0), call.get("cache_write_tokens", 0), call.get("output_tokens", 0),
+                   call.get("thinking_tokens", 0), call.get("cost_usd", 0.0), call.get("billed_usd", 0.0),
+                   call.get("provider"), call.get("latency_ms"), call.get("finish_reason"), call.get("error"), time.time()))
 
 
 def llm_totals(owner_type: str, owner_id: str) -> dict:
     with connect() as c:
         rows = c.execute("SELECT model, COUNT(*) n, SUM(input_tokens) i, SUM(cache_read_tokens) cr, SUM(cache_write_tokens) cw,"
-                         " SUM(output_tokens) o, SUM(cost_usd) cost, SUM(CASE WHEN error IS NOT NULL THEN 1 ELSE 0 END) errs"
+                         " SUM(output_tokens) o, SUM(thinking_tokens) t, SUM(cost_usd) cost, SUM(billed_usd) billed,"
+                         " SUM(CASE WHEN error IS NOT NULL THEN 1 ELSE 0 END) errs"
                          " FROM llm_calls WHERE owner_type=? AND owner_id=? GROUP BY model", (owner_type, owner_id)).fetchall()
-    by_model = {r["model"]: {"calls": r["n"], "input_tokens": r["i"] or 0, "cache_read_input_tokens": r["cr"] or 0,
-                             "cache_creation_input_tokens": r["cw"] or 0, "output_tokens": r["o"] or 0,
-                             "errors": r["errs"] or 0, "cost_usd": round(r["cost"] or 0.0, 6)} for r in rows}
-    return {
-        "calls": sum(m["calls"] for m in by_model.values()),
-        "input_tokens": sum(m["input_tokens"] for m in by_model.values()),
-        "cache_read_input_tokens": sum(m["cache_read_input_tokens"] for m in by_model.values()),
-        "output_tokens": sum(m["output_tokens"] for m in by_model.values()),
-        "errors": sum(m["errors"] for m in by_model.values()),
-        "cost_usd": round(sum(m["cost_usd"] for m in by_model.values()), 6),
-        "by_model": by_model,
-    }
+    by_model = {r["model"]: {"calls": r["n"], "input_tokens": r["i"] or 0, "cached_tokens": r["cr"] or 0,
+                             "cache_write_tokens": r["cw"] or 0, "output_tokens": r["o"] or 0,
+                             "thinking_tokens": r["t"] or 0, "errors": r["errs"] or 0,
+                             "cost_usd": round(r["cost"] or 0.0, 6), "billed_usd": round(r["billed"] or 0.0, 6)}
+                for r in rows}
+    keys = ("calls", "input_tokens", "cached_tokens", "output_tokens", "thinking_tokens", "errors")
+    out = {k: sum(m[k] for m in by_model.values()) for k in keys}
+    out["cost_usd"] = round(sum(m["cost_usd"] for m in by_model.values()), 6)
+    out["billed_usd"] = round(sum(m["billed_usd"] for m in by_model.values()), 6)
+    out["by_model"] = by_model
+    return out
+
+
+def quota_used(model: str, day: str) -> int:
+    with connect() as c:
+        r = c.execute("SELECT requests FROM llm_quota WHERE model=? AND quota_day=?", (model, day)).fetchone()
+    return r["requests"] if r else 0
+
+
+def quota_increment(model: str, day: str) -> int:
+    with connect() as c:
+        c.execute("INSERT INTO llm_quota(model, quota_day, requests) VALUES (?,?,1)"
+                  " ON CONFLICT(model, quota_day) DO UPDATE SET requests = requests + 1", (model, day))
+        return c.execute("SELECT requests FROM llm_quota WHERE model=? AND quota_day=?", (model, day)).fetchone()["requests"]
+
+
+def quota_set(model: str, day: str, requests: int) -> None:
+    with connect() as c:
+        c.execute("INSERT INTO llm_quota(model, quota_day, requests) VALUES (?,?,?)"
+                  " ON CONFLICT(model, quota_day) DO UPDATE SET requests = MAX(requests, excluded.requests)",
+                  (model, day, requests))
+
+
+def quota_totals() -> list[dict]:
+    with connect() as c:
+        return [dict(r) for r in c.execute("SELECT model, quota_day, requests FROM llm_quota ORDER BY quota_day, model")]
 
 
 def insert_stage_timings(owner_type: str, owner_id: str, timings: list[dict]) -> None:

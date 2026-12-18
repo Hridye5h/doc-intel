@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from app.config import get_settings
-from app.ingestion.render import image_for_claude, image_tokens
-from app.llm.client import image_block
+from app.ingestion.render import image_for_claude
+from app.llm.client import get_llm, image_part
 from app.storage import files, repo
 
 MAX_ELEMENT_CHARS = 2400         # ~600 tokens per element
@@ -123,8 +123,9 @@ def build_context(doc: dict, pages: list[int], question: str, hints: str, ranked
             long_edge = s.chart_page_long_edge if p in visual_pages else s.page_long_edge
             png, w, h = image_for_claude(png_path, long_edge)
             sizes[p] = (w, h)
-            est += image_tokens(w, h)
-            content.append(image_block(png))
+            detail = "high" if p in visual_pages else "standard"
+            est += getattr(getattr(get_llm(), "provider", None), "image_tokens", {}).get(detail, 1100)
+            content.append(image_part(png, detail))
         listing = "\n".join(formatted[e["element_id"]] for e in elements_by_page[p]) or "(no extracted elements)"
         content.append({"type": "text", "text": f"<elements>\n{listing}\n</elements>\n</page>"})
         est += len(listing) // 4

@@ -101,7 +101,10 @@ CREATE TABLE IF NOT EXISTS llm_calls (
     cache_read_tokens INTEGER DEFAULT 0,
     cache_write_tokens INTEGER DEFAULT 0,
     output_tokens INTEGER DEFAULT 0,
+    thinking_tokens INTEGER DEFAULT 0,
     cost_usd REAL DEFAULT 0,
+    billed_usd REAL DEFAULT 0,
+    provider TEXT,
     latency_ms REAL,
     stop_reason TEXT,
     error TEXT,
@@ -126,4 +129,12 @@ CREATE TABLE IF NOT EXISTS enrichment_cache (
     cache_key TEXT PRIMARY KEY,
     data_json TEXT NOT NULL,
     created_at REAL NOT NULL
+);
+
+-- Daily request counts per model, keyed on the provider's quota day (midnight Pacific for Gemini).
+CREATE TABLE IF NOT EXISTS llm_quota (
+    model TEXT NOT NULL,
+    quota_day TEXT NOT NULL,
+    requests INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (model, quota_day)
 );

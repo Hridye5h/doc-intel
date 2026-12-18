@@ -87,7 +87,8 @@ class DiagramGraph(BaseModel):
 
 class VisualElement(BaseModel):
     region_id: str | None = Field(description="ID of a listed candidate region, or null if newly found")
-    bbox_px: list[float] | None = Field(description="[x0, y0, x1, y1] in pixels of the image provided; only if region_id is null")
+    box: list[float] | None = Field(description="Region in the image, in the coordinate convention stated in the "
+                                                "instructions; only if region_id is null")
     kind: Literal["bar_chart", "line_chart", "pie_chart", "scatter", "area_chart", "table", "diagram", "photo", "logo", "other"]
     label: str | None = Field(description="Caption label such as 'Figure 2' or 'Table 1' if visible")
     title: str | None

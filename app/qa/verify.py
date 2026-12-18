@@ -149,7 +149,7 @@ def next_action(outcome: Outcome, ans: ModelAnswer, pages: list[int], doc: dict,
     rounds = trace["rounds"]
     did = [r.get("action") for r in rounds]
     want_pages = [p for p in (ans.additional_pages_needed or []) if p not in pages and 1 <= p <= (doc.get("page_count") or 0)]
-    if ans.evidence_status != "sufficient" and want_pages and "more_pages" not in did and len(pages) < s.max_context_pages_total:
+    if (s.enable_extra_pages_round and ans.evidence_status != "sufficient" and want_pages and "more_pages" not in did and len(pages) < s.max_context_pages_total):
         rounds[-1]["action"] = "more_pages"
         return "more_pages", want_pages
     if not outcome.passed and "repair" not in did:

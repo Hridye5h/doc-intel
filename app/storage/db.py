@@ -40,6 +40,19 @@ def init_db() -> None:
     settings.docs_dir.mkdir(parents=True, exist_ok=True)
     with connect() as conn:
         conn.executescript(_SCHEMA.read_text(encoding="utf-8"))
+        _migrate(conn)
+
+
+_ADDED_COLUMNS = {"llm_calls": {"thinking_tokens": "INTEGER DEFAULT 0", "billed_usd": "REAL DEFAULT 0", "provider": "TEXT"}}
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Add columns introduced after a database was created (CREATE TABLE IF NOT EXISTS won't)."""
+    for table, cols in _ADDED_COLUMNS.items():
+        have = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+        for name, decl in cols.items():
+            if name not in have:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {decl}")
 
 
 def ping() -> bool:

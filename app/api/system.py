@@ -9,12 +9,16 @@ from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from app import __version__
+from app.config import get_settings
 from app.storage import db, files
 
 router = APIRouter()
 
 
 def _credentials_present() -> bool:
+    s = get_settings()
+    if s.llm_provider == "gemini":
+        return bool(s.gemini_api_key and s.gemini_api_key.get_secret_value())
     if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
         return True
     # `ant auth login` stores a profile under ~/.config/anthropic
@@ -30,7 +34,8 @@ async def health(request: Request, deep: bool = False):
         "db": "ok" if db.ping() else "error",
         "disk_free_mb": files.disk_free_mb(),
         "embedding_model": "loaded" if getattr(request.app.state, "embedder_loaded", False) else "lazy",
-        "anthropic_credentials": "present" if _credentials_present() else "missing",
+        "llm_provider": get_settings().llm_provider,
+        "llm_credentials": "present" if _credentials_present() else "missing",
         "worker": "running" if worker is not None and worker.running else "stopped",
         "queued_jobs": worker.queue_size() if worker is not None else 0,
     }
@@ -38,8 +43,11 @@ async def health(request: Request, deep: bool = False):
         from app.llm.client import get_llm
 
         try:
-            get_llm().ping()
+            llm = get_llm()
+            llm.ping()
             checks["llm"] = "ok"
+            if hasattr(llm, "quota"):
+                checks["quota"] = llm.quota()
         except Exception as exc:  # report, don't raise
             checks["llm"] = f"error: {type(exc).__name__}"
     healthy = checks["db"] == "ok" and checks["worker"] == "running" and checks.get("llm", "ok") == "ok"

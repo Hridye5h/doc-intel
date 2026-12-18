@@ -128,18 +128,38 @@ def test_query_errors(client, doc_id):
     assert r.status_code == 400 and r.json()["error"]["code"] == "EMPTY_QUESTION"
 
 
-def test_missing_credentials_is_a_clean_503(client, doc_id, monkeypatch):
-    import anthropic
-
+def test_missing_credentials_is_a_clean_503(client, doc_id):
     from app.llm.client import LLM
+    from app.llm.gemini_provider import GeminiProvider
 
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
-    set_llm(LLM(client=anthropic.Anthropic(max_retries=0, base_url="http://127.0.0.1:9")))
+    set_llm(LLM(provider=GeminiProvider(api_key=None, timeout_s=5)))
     try:
         r = client.post(f"/v1/documents/{doc_id}/query", json={"question": "Where does the conveyor end?",
                                                                 "options": {"use_cache": False}})
         assert r.status_code == 503, r.text
         assert r.json()["error"]["code"] == "MODEL_AUTH_ERROR"
+    finally:
+        set_llm(None)
+
+
+def test_usage_reports_call_count_and_billing(client, doc_id):
+    def responder(purpose, fmt, content):
+        eid, page = _find_element(content, "single sorting hall")
+        return ModelAnswer(
+            answer="A single sorting hall.", evidence_status="sufficient", confidence=0.9, reasoning_summary="x",
+            evidence=[EvidenceItem(element_id=eid, page=page, evidence_type="text", quote="in a single sorting hall",
+                                   table_cell=None, visual_detail=None, supports="answer")],
+            calculation=None, ambiguity=Ambiguity(is_ambiguous=False, interpretations=[], assumption=None,
+                                                  clarifying_question=None),
+            missing_information=None, additional_pages_needed=[])
+
+    fake = FakeLLM(responder)
+    set_llm(fake)
+    try:
+        body = client.post(f"/v1/documents/{doc_id}/query", json={"question": "Where does the conveyor end up?",
+                                                                   "options": {"use_cache": False}}).json()
+        assert body["usage"]["llm_call_count"] == 1            # regex analysis: no LLM analysis call
+        assert [c["purpose"] for c in fake.calls] == ["answer"]
+        assert "billed_usd" in body["usage"] and "thinking_tokens" in body["usage"]
     finally:
         set_llm(None)

@@ -114,7 +114,7 @@ def answer_question(doc_id: str, question: str, options: dict | None = None) -> 
                 model_answer = get_llm().structured(
                     model=model, purpose="answer" if attempts == 1 else "answer_retry", system=system,
                     content=ctx.content, output_format=ModelAnswer, max_tokens=max_tokens, effort=s.answer_effort,
-                    calls=calls, cache_system=True)
+                    calls=calls, cache_system=True, deadline=deadline)
         except LLMTruncated:
             if attempts >= 2:
                 raise AppError("MODEL_ERROR", "The model output was truncated twice.", 502, {"query_id": query_id})
@@ -130,14 +130,25 @@ def answer_question(doc_id: str, question: str, options: dict | None = None) -> 
             feedback = "Your previous output did not match the required JSON schema. Return valid JSON only."
             continue
         except LLMError as exc:
-            headers = {"Retry-After": exc.retry_after} if exc.retry_after else {}
-            raise AppError(exc.code, str(exc), exc.http_status, {"query_id": query_id}, headers=headers) from exc
+            headers = {"Retry-After": str(int(exc.retry_after + 0.999))} if exc.retry_after else {}
+            if exc.code == "QUOTA_EXHAUSTED" and exc.details.get("resets_at"):
+                import datetime as dt
+
+                secs = (dt.datetime.fromisoformat(exc.details["resets_at"]) - dt.datetime.now(dt.timezone.utc)).total_seconds()
+                headers = {"Retry-After": str(max(1, int(secs)))}
+            raise AppError(exc.code, str(exc), exc.http_status, {"query_id": query_id, **exc.details},
+                           headers=headers) from exc
 
         with rec.stage("verify"):
             from app.qa import verify as verify_mod
 
             outcome = verify_mod.verify(model_answer, ctx.elements, doc_id)
         trace["rounds"].append({"model": model, "pages": pages, "raw": model_answer.model_dump(),
+                                "context": {"images": [{"page": p, "w": w, "h": h,
+                                                        "detail": "high" if p in visual_pages else "standard"}
+                                                       for p, (w, h) in ctx.image_sizes.items()],
+                                            "est_tokens": ctx.est_tokens, "elements": len(ctx.elements)},
+                                "llm_call": calls.calls[-1].as_dict() if calls.calls else None,
                                 "verification": outcome.summary()})
         verification["rounds"] = len(trace["rounds"])
         if outcome.passed:
@@ -211,10 +222,12 @@ def _finish(doc, query_id, question, key, result, evidence, verification, retr, 
         "cache": "miss",
         "usage": {
             "latency_ms": {"total": total_ms, **rec.totals()},
+            **calls.summary(),
             "llm_calls": [{k: v for k, v in c.as_dict().items() if k in (
-                "model", "purpose", "input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens",
-                "output_tokens", "cost_usd", "latency_ms", "stop_reason", "error")} for c in calls.calls],
-            "cost_usd": calls.cost_usd,
+                "provider", "model", "purpose", "input_tokens", "cached_tokens", "cache_write_tokens", "output_tokens",
+                "thinking_tokens", "image_input_tokens", "cost_usd", "billed_usd", "latency_ms", "attempts",
+                "finish_reason", "error")}
+                for c in calls.calls],
         },
     }
     if result["evidence_status"] == "insufficient":

@@ -7,7 +7,7 @@ from app.qa.calculator import CalcError, safe_eval
 
 def test_cost_formula_matches_plan_example():
     # PLAN §F.3 / §H.2: Sonnet 5.5 call with 13,820 uncached input, 1,950 cache-read, 1,240 output tokens
-    sonnet = call_cost("claude-sonnet-5-5", input_tokens=13820, output_tokens=1240, cache_read=1950)
+    sonnet = call_cost("claude-sonnet-5-5", input_tokens=13820, output_tokens=1240, cached_tokens=1950)
     assert sonnet == pytest.approx(0.040235, abs=1e-6)
     haiku = call_cost("claude-haiku-5-5", input_tokens=412, output_tokens=138)
     assert haiku == pytest.approx(0.0001102, abs=1e-6)
@@ -16,8 +16,18 @@ def test_cost_formula_matches_plan_example():
 
 def test_cost_counts_cache_writes_separately():
     # input_tokens excludes cached tokens, so nothing is subtracted
-    c = call_cost("claude-sonnet-5-5", input_tokens=1000, output_tokens=0, cache_write=2000, cache_read=3000)
+    c = call_cost("claude-sonnet-5-5", input_tokens=1000, output_tokens=0, cache_write_tokens=2000, cached_tokens=3000)
     assert c == pytest.approx((1000 * 2 + 2000 * 2.5 + 3000 * 0.1) / 1e6)
+
+
+def test_gemini_cost_counts_thinking_as_output_and_uses_dated_prices():
+    import datetime as dt
+
+    c = call_cost("gemini-3.8-flash", input_tokens=10_000, output_tokens=500, cached_tokens=4_000, thinking_tokens=1_500,
+                  on=dt.date(2026, 12, 19))
+    assert c == pytest.approx((10_000 * 0.75 + 4_000 * 0.075 + 2_000 * 3.75) / 1e6)
+    later = call_cost("gemini-3.8-flash", input_tokens=10_000, output_tokens=0, on=dt.date(2027, 1, 2))
+    assert later == pytest.approx(10_000 * 1.50 / 1e6)
 
 
 def test_haiku_long_context_tier():

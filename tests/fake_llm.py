@@ -16,12 +16,13 @@ class FakeLLM:
         return True
 
     def structured(self, *, model, purpose, system, content, output_format, max_tokens, effort, calls=None,
-                   cache_system=False):
+                   cache_system=False, deadline=None):
         self.calls.append({"model": model, "purpose": purpose, "content": content, "format": output_format.__name__})
         out = self.responder(purpose, output_format, content)
         if isinstance(out, Exception):
             raise out
-        rec = CallRecord(model=model, purpose=purpose, input_tokens=1000, output_tokens=200, cost_usd=0.004)
+        rec = CallRecord(model=model, purpose=purpose, provider="fake", input_tokens=1000, output_tokens=200,
+                         cost_usd=0.004)
         if calls is not None:
             calls.add(rec)
         return out
