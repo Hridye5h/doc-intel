@@ -15,7 +15,7 @@ import structlog
 
 from app.config import get_settings
 from app.errors import AppError
-from app.ingestion import chunking, layout, ocr, render, text_layer
+from app.ingestion import chunking, injection, layout, ocr, render, text_layer
 from app.ingestion.validate import MUPDF_LOCK, open_pdf
 from app.observability import metrics
 from app.observability.timing import StageRecorder
@@ -256,6 +256,13 @@ def _assemble(doc_id: str, pages: list[PageWork], warnings: list[dict]) -> tuple
                 "source": b["source"], "bbox_source": "ocr" if b["source"] == "ocr" else "pdf_text",
                 "confidence": b.get("confidence", 1.0), "table_group_id": None, "parent_id": None,
             }
+            flags = injection.flags_for(b["text"], b.get("size"))
+            if flags:
+                el["flags"] = flags
+                warnings.append({"code": "PROMPT_INJECTION_SUSPECTED", "page": pw.page,
+                                 "message": "text that reads like instructions to an AI assistant"
+                                            + (" (hidden: tiny font)" if "hidden_text" in flags else "")
+                                            + "; it is treated as document content only"})
             page_elements.append(el)
         if assemble_extras is not None:
             page_elements.extend(assemble_extras.page_elements(doc_id, pw, new_id, heading_stack))

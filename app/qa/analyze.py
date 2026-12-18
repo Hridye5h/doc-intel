@@ -21,6 +21,49 @@ _TABLE = re.compile(r"\b(table|row|column|cell)\b", re.I)
 _DIAGRAM = re.compile(r"\b(diagram|flow|arrow|connect|connected|component|node|architecture|between)\b", re.I)
 
 
+_PERIOD = re.compile(r"\b(FY\s?\d{2,4}(?:-\d{2,4})?|Q[1-4](?:\s?FY\s?\d{2,4})?|H[12]|(?:19|20)\d{2}(?:-\d{2,4})?|"
+                     r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|june?|july?|aug(?:ust)?|sept?(?:ember)?|"
+                     r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b", re.I)
+_STOP = set("""a an the of in on at to for from by with and or what which who whom whose when where why how is are was
+were be been being do does did has have had this that these those it its their there than then as per was much many
+any all each did does value number amount figure figures report document company came come using used get got""".split())
+_CALC_WORDS = set("""difference differ change growth grow increase decrease decline ratio percent percentage total sum
+average mean share proportion margin times compare comparison more less higher lower combined""".split())
+
+
+def content_terms(question: str) -> list[str]:
+    question = _PERIOD.sub(" ", question)
+    words = re.findall(r"[A-Za-z][A-Za-z\-']+|\d[\d.,]*", question.lower())
+    return [w for w in words if w not in _STOP and w not in _CALC_WORDS]
+
+
+_RATIO_DENOMINATOR = re.compile(r"\b(margin|share of|proportion of|percentage of|% of|as a (?:share|percentage) of|"
+                                r"per cent of|ratio)\b", re.I)
+_TARGET = re.compile(r"\b(target|targeted|forecast|projected|expected|budget)\b", re.I)
+
+
+def sub_queries(question: str, periods: list[str]) -> list[str]:
+    """Extra retrieval queries for calculations whose operands usually sit in different places (no model call)."""
+    terms = content_terms(question)
+    core = " ".join(terms)
+    out: list[str] = []
+    if len(periods) >= 2 and core:
+        out += [f"{core} {p}" for p in periods]
+    if _RATIO_DENOMINATOR.search(question):
+        out.append(f"total {('revenue' if re.search(r'margin', question, re.I) else core)} {' '.join(periods)}".strip())
+        if core:
+            out.append(f"{core} {' '.join(periods)}".strip())
+    if _TARGET.search(question):
+        out.append(f"{core} {' '.join(periods)}".strip())
+        out.append(f"total revenue {' '.join(periods)}".strip())
+    seen, uniq = {question.lower()}, []
+    for q in out:
+        if q and q.lower() not in seen:
+            seen.add(q.lower())
+            uniq.append(q)
+    return uniq[:3]
+
+
 def regex_analysis(question: str) -> dict:
     types = []
     if _CHART.search(question):
@@ -32,9 +75,13 @@ def regex_analysis(question: str) -> dict:
     calc = bool(_CALC.search(question))
     if calc:
         types.append("numeric")
-    return {"question_types": types or ["text"], "sub_queries": [question], "needs_calculation": calc,
-            "expected_answer_type": "number" if calc else "text", "entities": [], "periods": [],
-            "possibly_ambiguous": False, "source": "regex"}
+    periods = list(dict.fromkeys(m.group(0) for m in _PERIOD.finditer(question)))
+    subs = [question] + (sub_queries(question, periods) if calc else [])
+    # underspecified: a calculation cue with (almost) nothing saying what or when, e.g. "What was the growth?"
+    ambiguous = calc and not periods and len(content_terms(question)) <= 1
+    return {"question_types": types or ["text"], "sub_queries": subs, "needs_calculation": calc,
+            "expected_answer_type": "number" if calc else "text", "entities": [], "periods": periods,
+            "possibly_ambiguous": ambiguous, "source": "regex"}
 
 
 def analyze(doc: dict, question: str, calls: CallLog | None = None) -> dict:

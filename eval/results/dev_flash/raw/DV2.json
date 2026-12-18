@@ -1,0 +1,19 @@
+{
+  "pipeline_version": "2",
+  "doc_id": "d_55343d7c",
+  "question": "What were East region sales in FY24 H1?",
+  "answer_model": "gemini-3.8-flash",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 504,
+  "wall_s": 105.03,
+  "ts": "2026-12-18T22:05:46.138266+00:00",
+  "response": {
+    "error": {
+      "code": "MODEL_TIMEOUT",
+      "message": "The query deadline was exceeded.",
+      "details": {},
+      "request_id": "req_7ee3f03d0a67"
+    }
+  }
+}

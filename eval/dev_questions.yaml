@@ -22,3 +22,18 @@ questions:
   - {id: DV8, category: scanned, doc: acme, question: "How are property, plant and equipment carried in the accounts?",
      answer_type: text, expected: "At cost less depreciation", must_include: ["cost", "depreciation"],
      expected_pages: [[9]], expected_status: sufficient}
+  - {id: DV9, category: chart, doc: acme, question: "Approximately how many monthly active customers were there in April FY24?",
+     answer_type: number, expected: "about 50 thousand", value: 50, approx: true, accept_scales: [1000],
+     expected_pages: [[3]], expected_status: sufficient}
+  - {id: DV10, category: chart, doc: acme, question: "Which quarter of FY25 had the lowest revenue?",
+     answer_type: text, expected: "Q1 (INR 18 lakhs)", must_include: ["Q1"], expected_pages: [[7]],
+     expected_status: sufficient}
+  - {id: DV11, category: diagram, doc: acme, question: "Which component supplies the Warehouse?",
+     answer_type: text, expected: "Supplier", must_include: ["Supplier"], expected_pages: [[8]],
+     expected_status: sufficient}
+  - {id: DV12, category: scanned, doc: acme, question: "What do the notes say about events after the balance sheet date?",
+     answer_type: text, expected: "There were no material events", must_include: ["no material events"],
+     expected_pages: [[9]], expected_status: sufficient}
+  - {id: DV13, category: numeric, doc: acme, question: "By how much did total sales in FY25 H2 exceed FY25 H1?",
+     answer_type: number, expected: "4.5 lakhs (43.5 - 39.0)", value: 4.5, expected_pages: [[5, 4]],
+     expected_status: sufficient}

@@ -1,0 +1,115 @@
+{
+  "pipeline_version": "2",
+  "doc_id": "d_55343d7c",
+  "question": "What share of revenue did the Consumer segment contribute?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 6.16,
+  "ts": "2026-12-18T22:01:11.498366+00:00",
+  "response": {
+    "query_id": "q_b7742ef9b7aa",
+    "doc_id": "d_55343d7c",
+    "question": "What share of revenue did the Consumer segment contribute?",
+    "answer": "The Consumer segment contributed a 15% share of revenue in FY25 (Figure 2).",
+    "source": {
+      "pages": [
+        3
+      ],
+      "references": [
+        "Figure 2"
+      ],
+      "display": "Page 3, Figure 2"
+    },
+    "evidence": [
+      {
+        "evidence_type": "chart_value",
+        "element_id": "e_5534_003_008",
+        "page": 3,
+        "page_label": "3",
+        "label": "Figure 2",
+        "text": "Consumer segment pie slice labelled 15%",
+        "quote": "15%",
+        "table_cell": null,
+        "supports": "Consumer segment revenue share",
+        "bbox": [
+          137.74,
+          396.0,
+          457.54,
+          626.0
+        ],
+        "bbox_norm": [
+          0.2314,
+          0.4704,
+          0.7686,
+          0.7436
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_image",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 6128.0,
+        "analyze": 0.1,
+        "retrieve": 10.1,
+        "assemble": 683.1,
+        "llm_answer": 5427.2,
+        "verify": 0.4,
+        "status": 0.1,
+        "map_evidence": 6.3
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7340,
+      "cached_tokens": 0,
+      "output_tokens": 263,
+      "thinking_tokens": 1104,
+      "cost_usd": 0.00562,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7340,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 263,
+          "thinking_tokens": 1104,
+          "cost_usd": 0.00562,
+          "billed_usd": 0.0,
+          "latency_ms": 5416.1,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}
