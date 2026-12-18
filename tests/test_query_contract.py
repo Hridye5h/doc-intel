@@ -126,3 +126,20 @@ def test_query_errors(client, doc_id):
     assert client.post("/v1/documents/d_missing/query", json={"question": "x"}).json()["error"]["code"] == "DOCUMENT_NOT_FOUND"
     r = client.post(f"/v1/documents/{doc_id}/query", json={"question": "   "})
     assert r.status_code == 400 and r.json()["error"]["code"] == "EMPTY_QUESTION"
+
+
+def test_missing_credentials_is_a_clean_503(client, doc_id, monkeypatch):
+    import anthropic
+
+    from app.llm.client import LLM
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    set_llm(LLM(client=anthropic.Anthropic(max_retries=0, base_url="http://127.0.0.1:9")))
+    try:
+        r = client.post(f"/v1/documents/{doc_id}/query", json={"question": "Where does the conveyor end?",
+                                                                "options": {"use_cache": False}})
+        assert r.status_code == 503, r.text
+        assert r.json()["error"]["code"] == "MODEL_AUTH_ERROR"
+    finally:
+        set_llm(None)

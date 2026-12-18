@@ -42,7 +42,7 @@ async def health(request: Request, deep: bool = False):
             checks["llm"] = "ok"
         except Exception as exc:  # report, don't raise
             checks["llm"] = f"error: {type(exc).__name__}"
-    healthy = checks["db"] == "ok" and checks["worker"] == "running"
+    healthy = checks["db"] == "ok" and checks["worker"] == "running" and checks.get("llm", "ok") == "ok"
     body = {"status": "ok" if healthy else "degraded", "version": __version__, "checks": checks}
     return JSONResponse(status_code=200 if healthy else 503, content=body)
 

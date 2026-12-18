@@ -109,11 +109,17 @@ def image_block(png: bytes) -> dict:
 class LLM:
     def __init__(self, client: Any | None = None):
         s = get_settings()
-        self._client = client or anthropic.Anthropic(max_retries=s.llm_max_retries, timeout=s.llm_timeout_s)
+        self._client = client  # created lazily so credential errors surface as LLMAuthError, not at startup
         self._sem = threading.Semaphore(s.global_llm_concurrency)
 
+    def _get_client(self):
+        if self._client is None:
+            s = get_settings()
+            self._client = anthropic.Anthropic(max_retries=s.llm_max_retries, timeout=s.llm_timeout_s)
+        return self._client
+
     def ping(self) -> None:
-        self._client.models.retrieve(get_settings().enrich_model)
+        self._get_client().models.retrieve(get_settings().enrich_model)
 
     def structured(self, *, model: str, purpose: str, system: str | list[dict], content: list[dict],
                    output_format: type[T], max_tokens: int, effort: str, calls: CallLog | None = None,
@@ -139,9 +145,9 @@ class LLM:
         try:
             with self._sem:
                 if s.use_refusal_fallback and model in FALLBACK_MODELS:
-                    resp = self._client.beta.messages.parse(betas=[FALLBACK_BETA], fallbacks="default", **kwargs)
+                    resp = self._get_client().beta.messages.parse(betas=[FALLBACK_BETA], fallbacks="default", **kwargs)
                 else:
-                    resp = self._client.messages.parse(**kwargs)
+                    resp = self._get_client().messages.parse(**kwargs)
         except anthropic.APITimeoutError as exc:
             self._fail(rec, t0, calls, "timeout")
             raise LLMTimeout(f"Model call timed out: {exc}") from exc
@@ -163,6 +169,11 @@ class LLM:
         except anthropic.AnthropicError as exc:  # e.g. missing credentials raised client-side
             self._fail(rec, t0, calls, type(exc).__name__)
             raise LLMAuthError(f"Model client error: {exc}") from exc
+        except TypeError as exc:  # the SDK raises TypeError when no credentials can be resolved
+            if "authentication" not in str(exc).lower():
+                raise
+            self._fail(rec, t0, calls, "no_credentials")
+            raise LLMAuthError("No Claude API credentials are configured (run `ant auth login` or set ANTHROPIC_API_KEY).") from exc
 
         rec.latency_ms = round((time.perf_counter() - t0) * 1000, 1)
         u = resp.usage
