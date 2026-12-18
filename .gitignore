@@ -1,0 +1,22 @@
+# environments and secrets
+.venv/
+.uv/
+.env
+*.key
+
+# runtime data
+data/
+eval/docs/*.pdf
+!eval/docs/.gitkeep
+eval/fixtures/
+eval/results/raw/
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# local model caches
+.fastembed_cache/
+models_cache/
