@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
     configure_logging(settings.log_level)
     db.init_db()
     recovered = recover_interrupted_jobs()
-    worker = IngestWorker(concurrency=2, max_queued=settings.max_queued_jobs)
+    worker = IngestWorker(concurrency=1, max_queued=settings.max_queued_jobs)  # PyMuPDF is not thread-safe
     worker.start()
     app.state.worker = worker
     app.state.embedder_loaded = False
@@ -51,16 +51,16 @@ def create_app() -> FastAPI:
                     "request_id": getattr(request.state, "request_id", None)}})
         return await call_next(request)
 
-    from app.api import system
+    from app.api import documents, system
 
     app.include_router(system.router)
+    app.include_router(documents.router, prefix="/v1")
     try:
-        from app.api import documents, query
-
-        app.include_router(documents.router, prefix="/v1")
+        from app.api import query
+    except ImportError:  # built in M2
+        query = None
+    if query is not None:
         app.include_router(query.router, prefix="/v1")
-    except ImportError as exc:  # during early milestones these modules may not exist yet
-        log.warning("routers_missing", error=str(exc))
     return app
 
 
