@@ -5,13 +5,14 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(env_file=PROJECT_ROOT / ".env", env_file_encoding="utf-8", extra="ignore")
 
     # Models (exact IDs, no date suffix)
     answer_model: str = "claude-sonnet-5-5"
@@ -62,6 +63,7 @@ class Settings(BaseSettings):
     pricing_file: Path = PROJECT_ROOT / "config" / "pricing.yaml"
     prompts_dir: Path = PROJECT_ROOT / "config" / "prompts"
     pipeline_version: str = "1"
+    anthropic_api_key: SecretStr | None = None  # read from .env if present; exported for the SDK, never logged
 
     @property
     def db_path(self) -> Path:
@@ -74,4 +76,9 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    import os
+
+    s = Settings()
+    if s.anthropic_api_key and s.anthropic_api_key.get_secret_value() and not os.environ.get("ANTHROPIC_API_KEY"):
+        os.environ["ANTHROPIC_API_KEY"] = s.anthropic_api_key.get_secret_value()  # the SDK reads credentials from the environment
+    return s
