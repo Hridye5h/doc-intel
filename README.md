@@ -59,7 +59,7 @@ Get a free Gemini API key (no billing) at [Google AI Studio](https://aistudio.go
 uv run uvicorn app.main:app --port 8000
 ```
 
-Or with Docker: `docker compose up --build` (reads the same `.env`).
+Or with Docker: `docker compose up --build` (reads the same `.env`). The Dockerfile was written but not build-tested: Docker was not available on the development machine.
 
 Check it: `curl http://127.0.0.1:8000/health?deep=true` makes one tiny model call and shows each model's remaining daily requests.
 
