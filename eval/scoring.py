@@ -46,8 +46,9 @@ def _number_ok(q: dict, text: str) -> tuple[bool, str]:
     target = float(q["value"])
     tol = float(q.get("tolerance", 0.05 if q.get("approx") else 0.01))
     nums = extract_numbers(text)
+    scales = [1.0] + [float(x) for x in q.get("accept_scales", [])]   # e.g. 1000 for a value given in thousands
     for n in nums:
-        for v in (n.value, n.canonical):
+        for v in [x / sc for x in (n.value, n.canonical) for sc in scales]:
             cand = abs(v) if q.get("sign_insensitive") else v
             goal = abs(target) if q.get("sign_insensitive") else target
             if goal == 0 and abs(cand) < 1e-9:

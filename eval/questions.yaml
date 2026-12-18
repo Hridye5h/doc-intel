@@ -38,7 +38,7 @@ questions:
      must_include: ["Q4", "24"], expected_pages: [[7]], expected_status: sufficient, expected_reference: "Figure 3"}
   - {id: C2, category: chart, doc: acme,
      question: "Approximately how many monthly active customers were there in December FY25?",
-     answer_type: number, expected: "about 62 thousand", value: 62, approx: true, expected_pages: [[3]],
+     answer_type: number, expected: "about 62 thousand", value: 62, approx: true, accept_scales: [1000], expected_pages: [[3]],
      expected_status: sufficient}
   - {id: C3, category: chart, doc: acme, question: "In which month did FY25 monthly active customers first exceed FY24?",
      answer_type: text, expected: "July", must_include: ["Jul"], must_not_include: ["June"], expected_pages: [[3]],

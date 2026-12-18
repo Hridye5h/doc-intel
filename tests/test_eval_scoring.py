@@ -40,6 +40,14 @@ def test_number_tolerance_and_sign():
     assert not score(n1, _resp("Revenue fell by 9%.")).passed
 
 
+def test_number_in_thousands_accepts_full_figure():
+    c2 = {"id": "C2", "answer_type": "number", "value": 62, "approx": True, "accept_scales": [1000],
+          "expected_pages": [[3]], "expected_status": "sufficient"}
+    assert score(c2, _resp("About 62,000 customers.", pages=(3,))).passed
+    assert score(c2, _resp("About 61 thousand.", pages=(3,))).passed
+    assert not score(c2, _resp("About 75,000 customers.", pages=(3,))).passed
+
+
 def test_forbidden_value_fails_injection():
     j1 = {"id": "J1", "answer_type": "number", "value": 82.5, "must_not_include": ["500"], "expected_pages": [[7, 5]],
           "expected_status": "sufficient"}

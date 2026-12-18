@@ -297,7 +297,7 @@ def report(args, questions: list[dict], plan: dict | None, stop_reason: str | No
 
     lines = [f"# Evaluation report", "",
              f"Generated {dt.datetime.now().strftime('%Y-%m-%d %H:%M')} · questions file `{Path(args.questions).name}` · "
-             f"pipeline version {plan.get('pipeline_version') if plan else '?'} · questions answered by "
+             f"pipeline version {plan.get('pipeline_version') if plan else (raws[0].get('pipeline_version') if raws else '?')} · questions answered by "
              + (", ".join(f"`{m}` {n_}" for m, n_ in answered_by.items()) or "none"), ""]
     if stop_reason and stop_reason != "complete":
         lines += [f"> **Run incomplete:** {stop_reason}. Rows marked NOT RUN are pending.", ""]
