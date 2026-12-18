@@ -102,6 +102,11 @@ class AnthropicProvider:
         sx, sy = page_w_pt / image_w, page_h_pt / image_h
         return [round(x0 * sx, 2), round(y0 * sy, 2), round(x1 * sx, 2), round(y1 * sy, 2)]
 
+    def pt_to_box(self, bbox_pt, image_w, image_h, page_w_pt, page_h_pt):
+        sx, sy = image_w / page_w_pt, image_h / page_h_pt
+        x0, y0, x1, y1 = bbox_pt
+        return [round(x0 * sx), round(y0 * sy), round(x1 * sx), round(y1 * sy)]
+
     def ping(self, model: str) -> None:
         try:
             self._get_client().models.retrieve(model)

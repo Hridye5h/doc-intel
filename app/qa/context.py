@@ -11,7 +11,7 @@ from app.storage import files, repo
 
 MAX_ELEMENT_CHARS = 2400         # ~600 tokens per element
 MAX_ELEMENT_TEXT_TOKENS = 8000   # total element-list budget
-SKIP_TYPES = {"header", "footer", "table_cell", "ocr_line"}
+SKIP_TYPES = {"header", "footer", "table_cell", "ocr_line", "page_summary"}
 
 
 @dataclass

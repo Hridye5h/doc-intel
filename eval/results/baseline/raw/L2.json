@@ -1,0 +1,144 @@
+{
+  "pipeline_version": "1",
+  "doc_id": "d_55343d7c",
+  "question": "What key risks are listed in the report's risk box?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 6.31,
+  "ts": "2026-12-18T21:46:42.015111+00:00",
+  "response": {
+    "query_id": "q_61306c1dfa59",
+    "doc_id": "d_55343d7c",
+    "question": "What key risks are listed in the report's risk box?",
+    "answer": "The key risks listed are currency volatility, as imported alloys are priced in US dollars, and supplier concentration, because two suppliers provide most castings (Key risks, page 2).",
+    "source": {
+      "pages": [
+        2
+      ],
+      "references": [],
+      "display": "Page 2"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_002_006",
+        "page": 2,
+        "page_label": "2",
+        "label": null,
+        "text": "• Currency volatility: imported alloys are priced in US dollars.",
+        "quote": "• Currency volatility: imported alloys are priced in US dollars.",
+        "table_cell": null,
+        "supports": "Currency volatility risk",
+        "bbox": [
+          70.0,
+          318.21,
+          350.83,
+          332.64
+        ],
+        "bbox_norm": [
+          0.1176,
+          0.378,
+          0.5894,
+          0.3951
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_002_007",
+        "page": 2,
+        "page_label": "2",
+        "label": null,
+        "text": "• Supplier concentration: two suppliers provide most castings.",
+        "quote": "• Supplier concentration: two suppliers provide most castings.",
+        "table_cell": null,
+        "supports": "Supplier concentration risk",
+        "bbox": [
+          70.0,
+          338.21,
+          355.54,
+          352.64
+        ],
+        "bbox_norm": [
+          0.1176,
+          0.4017,
+          0.5973,
+          0.4189
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 6247.0,
+        "analyze": 0.1,
+        "retrieve": 62.1,
+        "assemble": 1335.4,
+        "llm_answer": 4829.5,
+        "verify": 2.6,
+        "status": 0.1,
+        "map_evidence": 15.9
+      },
+      "llm_call_count": 1,
+      "input_tokens": 6988,
+      "cached_tokens": 0,
+      "output_tokens": 351,
+      "thinking_tokens": 566,
+      "cost_usd": 0.004389,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 6988,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 351,
+          "thinking_tokens": 566,
+          "cost_usd": 0.004389,
+          "billed_usd": 0.0,
+          "latency_ms": 4801.4,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

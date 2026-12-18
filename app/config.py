@@ -66,7 +66,7 @@ class Settings(BaseSettings):
     fault_inject: str | None = None  # e.g. "timeout" (tests only)
     pricing_file: Path = PROJECT_ROOT / "config" / "pricing.yaml"
     prompts_dir: Path = PROJECT_ROOT / "config" / "prompts"
-    pipeline_version: str = "1"
+    pipeline_version: str = "2"
     llm_provider: str = "gemini"  # gemini | anthropic
     quota_timezone: str = "America/Los_Angeles"  # Gemini daily quotas reset at midnight Pacific
     gemini_api_key: SecretStr | None = None  # read from .env; never logged or printed

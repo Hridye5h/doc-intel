@@ -12,8 +12,22 @@ class FakeLLM:
         self.responder = responder
         self.calls: list[dict] = []
 
+    box_instruction = "Give `box` as [ymin, xmin, ymax, xmax] normalised to 0-1000."
+
     def ping(self):
         return True
+
+    def quota(self):
+        return []
+
+    def pt_to_box(self, bbox_pt, image_w, image_h, page_w_pt, page_h_pt):
+        x0, y0, x1, y1 = bbox_pt
+        return [round(y0 / page_h_pt * 1000), round(x0 / page_w_pt * 1000),
+                round(y1 / page_h_pt * 1000), round(x1 / page_w_pt * 1000)]
+
+    def box_to_pt(self, box, image_w, image_h, page_w_pt, page_h_pt):
+        ymin, xmin, ymax, xmax = box
+        return [xmin / 1000 * page_w_pt, ymin / 1000 * page_h_pt, xmax / 1000 * page_w_pt, ymax / 1000 * page_h_pt]
 
     def structured(self, *, model, purpose, system, content, output_format, max_tokens, effort, calls=None,
                    cache_system=False, deadline=None):

@@ -58,6 +58,9 @@ class LLM:
     def box_instruction(self) -> str:
         return self.provider.box_instruction
 
+    def pt_to_box(self, bbox_pt, image_w, image_h, page_w_pt, page_h_pt) -> list[float]:
+        return self.provider.pt_to_box(bbox_pt, image_w, image_h, page_w_pt, page_h_pt)
+
     def box_to_pt(self, box, image_w, image_h, page_w_pt, page_h_pt) -> list[float]:
         return self.provider.box_to_pt(box, image_w, image_h, page_w_pt, page_h_pt)
 

@@ -1,0 +1,113 @@
+{
+  "pipeline_version": "1",
+  "doc_id": "d_55343d7c",
+  "question": "What were FY25 net profit and EBITDA?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 8.17,
+  "ts": "2026-12-18T21:50:25.196737+00:00",
+  "response": {
+    "query_id": "q_bb7e2a2bd897",
+    "doc_id": "d_55343d7c",
+    "question": "What were FY25 net profit and EBITDA?",
+    "answer": "For FY25, net profit was INR 9.6 lakhs (Note 1, page 9), but the document does not provide EBITDA.",
+    "source": {
+      "pages": [
+        9
+      ],
+      "references": [],
+      "display": "Page 9"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_009_003",
+        "page": 9,
+        "page_label": "9",
+        "label": null,
+        "text": "1. Net profit for FY25 was INR 9.6 lakhs ( 9,60,000).",
+        "quote": "1. Net profit for FY25 was INR 9.6 lakhs ( 9,60,000).",
+        "table_cell": null,
+        "supports": "Net profit for FY25 was INR 9.6 lakhs",
+        "bbox": [
+          52.02,
+          107.36,
+          370.46,
+          125.18
+        ],
+        "bbox_norm": [
+          0.0874,
+          0.1275,
+          0.6223,
+          0.1487
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "ocr",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "partial",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": "The document does not provide the EBITDA for FY25.",
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 8140.9,
+        "analyze": 0.1,
+        "retrieve": 13.1,
+        "assemble": 626.2,
+        "llm_answer": 7495.6,
+        "verify": 0.3,
+        "status": 0.0,
+        "map_evidence": 4.9
+      },
+      "llm_call_count": 1,
+      "input_tokens": 6685,
+      "cached_tokens": 0,
+      "output_tokens": 302,
+      "thinking_tokens": 866,
+      "cost_usd": 0.004926,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 6685,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 302,
+          "thinking_tokens": 866,
+          "cost_usd": 0.004926,
+          "billed_usd": 0.0,
+          "latency_ms": 7484.7,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

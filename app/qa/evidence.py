@@ -32,10 +32,15 @@ def locate_quote(element: dict, quote: str) -> tuple[list[float], str] | None:
 
 
 def cell_bbox(element: dict, row: int, col: int) -> list[float] | None:
+    hit = cell_at(element, row, col)
+    return hit.get("bbox") if hit else None
+
+
+def cell_at(element: dict, row: int, col: int) -> dict | None:
     content = element.get("content") or {}
     for c in content.get("cells") or []:
         if c["r"] <= row < c["r"] + c.get("rowspan", 1) and c["c"] <= col < c["c"] + c.get("colspan", 1):
-            return c.get("bbox")
+            return c
     return None
 
 
@@ -63,9 +68,12 @@ def map_evidence(items: list[dict], elements: dict[str, dict], doc_id: str) -> l
             ev["label"] = el.get("label")
             bbox, src = None, None
             if it.get("table_cell") and el["element_type"] == "table":
-                bbox = cell_bbox(el, it["table_cell"]["row"], it["table_cell"]["col"])
+                cell = cell_at(el, it["table_cell"]["row"], it["table_cell"]["col"])
+                bbox = cell.get("bbox") if cell else None
                 src = "pdf_table" if bbox else None
-                if bbox:
+                if bbox and cell.get("page"):
+                    ev["page"] = cell["page"]
+                elif bbox:
                     for reg in el.get("regions", []):
                         rb = reg["bbox"]
                         if rb[1] - 1 <= bbox[1] <= rb[3] + 1:

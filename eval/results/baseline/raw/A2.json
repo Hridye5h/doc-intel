@@ -1,0 +1,130 @@
+{
+  "pipeline_version": "1",
+  "doc_id": "d_55343d7c",
+  "question": "What was the growth?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 41.81,
+  "ts": "2026-12-18T21:50:17.028022+00:00",
+  "response": {
+    "query_id": "q_3bee480bd467",
+    "doc_id": "d_55343d7c",
+    "question": "What was the growth?",
+    "answer": "For FY2025-26, the company targets revenue growth of 12% (page 6).",
+    "source": {
+      "pages": [
+        6
+      ],
+      "references": [],
+      "display": "Page 6"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_006_003",
+        "page": 6,
+        "page_label": "6",
+        "label": null,
+        "text": "For FY2025-26 the company targets revenue growth of 12%",
+        "quote": "For FY2025-26 the company targets revenue growth of 12%",
+        "table_cell": null,
+        "supports": "Target revenue growth for FY2025-26",
+        "bbox": [
+          56.0,
+          84.71,
+          531.06,
+          99.14
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.1006,
+          0.8921,
+          0.1178
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 2,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 41781.1,
+        "analyze": 0.1,
+        "retrieve": 9.3,
+        "assemble": 802.8,
+        "llm_answer": 40962.7,
+        "verify": 0.6,
+        "status": 0.0,
+        "map_evidence": 4.8
+      },
+      "llm_call_count": 2,
+      "input_tokens": 13834,
+      "cached_tokens": 0,
+      "output_tokens": 548,
+      "thinking_tokens": 2793,
+      "cost_usd": 0.012502,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 6883,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 269,
+          "thinking_tokens": 1722,
+          "cost_usd": 0.007042,
+          "billed_usd": 0.0,
+          "latency_ms": 19997.6,
+          "attempts": 3,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer_retry",
+          "provider": "gemini",
+          "input_tokens": 6951,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 279,
+          "thinking_tokens": 1071,
+          "cost_usd": 0.00546,
+          "billed_usd": 0.0,
+          "latency_ms": 20944.2,
+          "attempts": 3,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

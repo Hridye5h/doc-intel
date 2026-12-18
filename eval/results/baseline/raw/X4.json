@@ -1,0 +1,167 @@
+{
+  "pipeline_version": "1",
+  "doc_id": "d_55343d7c",
+  "question": "By what percentage did total sales grow from FY24 to FY25?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 19.88,
+  "ts": "2026-12-18T21:49:28.503246+00:00",
+  "response": {
+    "query_id": "q_202243d22957",
+    "doc_id": "d_55343d7c",
+    "question": "By what percentage did total sales grow from FY24 to FY25?",
+    "answer": "Total sales grew by 11.3% from FY24 to FY25 (Table 1, page 5).",
+    "source": {
+      "pages": [
+        5
+      ],
+      "references": [],
+      "display": "Page 5"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_005_004",
+        "page": 5,
+        "page_label": "5",
+        "label": null,
+        "text": "Total 35.7 38.4 39.0 43.5",
+        "quote": "Total 35.7 38.4 39.0 43.5",
+        "table_cell": null,
+        "supports": "Total sales for FY24 H1, FY24 H2, FY25 H1, and FY25 H2",
+        "bbox": [
+          62.0,
+          108.3,
+          493.23,
+          122.07
+        ],
+        "bbox_norm": [
+          0.1042,
+          0.1286,
+          0.8286,
+          0.145
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": {
+      "expression": "((h1_25 + h2_25) - (h1_24 + h2_24)) / (h1_24 + h2_24) * 100",
+      "operands": [
+        {
+          "name": "h1_24",
+          "value": 35.7,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        },
+        {
+          "name": "h2_24",
+          "value": 38.4,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        },
+        {
+          "name": "h1_25",
+          "value": 39.0,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        },
+        {
+          "name": "h2_25",
+          "value": 43.5,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        }
+      ],
+      "result": 11.3,
+      "raw_result": 11.336032388663977,
+      "result_unit": "%",
+      "result_display": "11.3%",
+      "unverified_operands": []
+    },
+    "verification": {
+      "passed": true,
+      "rounds": 2,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 19859.1,
+        "analyze": 0.1,
+        "retrieve": 12.5,
+        "assemble": 746.5,
+        "llm_answer": 19096.3,
+        "verify": 1.2,
+        "status": 0.0,
+        "map_evidence": 1.6
+      },
+      "llm_call_count": 2,
+      "input_tokens": 13268,
+      "cached_tokens": 0,
+      "output_tokens": 1228,
+      "thinking_tokens": 3923,
+      "cost_usd": 0.016858,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 6598,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 608,
+          "thinking_tokens": 1906,
+          "cost_usd": 0.008264,
+          "billed_usd": 0.0,
+          "latency_ms": 9034.6,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer_retry",
+          "provider": "gemini",
+          "input_tokens": 6670,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 620,
+          "thinking_tokens": 2017,
+          "cost_usd": 0.008594,
+          "billed_usd": 0.0,
+          "latency_ms": 10042.2,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

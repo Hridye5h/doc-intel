@@ -1,0 +1,113 @@
+{
+  "pipeline_version": "1",
+  "doc_id": "d_1e0651b6",
+  "question": "In Table 1, how many blocks does the 50-layer network use in conv3_x?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 24.32,
+  "ts": "2026-12-18T21:51:56.471958+00:00",
+  "response": {
+    "query_id": "q_93d11134dd84",
+    "doc_id": "d_1e0651b6",
+    "question": "In Table 1, how many blocks does the 50-layer network use in conv3_x?",
+    "answer": "In Table 1, the 50-layer network uses 4 blocks in conv3_x.",
+    "source": {
+      "pages": [
+        5
+      ],
+      "references": [],
+      "display": "Page 5"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_1e06_005_031",
+        "page": 5,
+        "page_label": "5",
+        "label": null,
+        "text": "In Table 1, under the 50-layer column for conv3_x, the block is annotated with x4.",
+        "quote": "×4",
+        "table_cell": null,
+        "supports": "The 50-layer network uses 4 blocks in conv3_x.",
+        "bbox": [
+          282.34,
+          133.64,
+          290.6,
+          144.85
+        ],
+        "bbox_norm": [
+          0.4613,
+          0.1687,
+          0.4748,
+          0.1829
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          612.0,
+          792.0
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 24310.9,
+        "analyze": 0.0,
+        "retrieve": 8.3,
+        "assemble": 1047.9,
+        "llm_answer": 23252.4,
+        "verify": 0.3,
+        "status": 0.0,
+        "map_evidence": 1.5
+      },
+      "llm_call_count": 1,
+      "input_tokens": 20075,
+      "cached_tokens": 0,
+      "output_tokens": 296,
+      "thinking_tokens": 1613,
+      "cost_usd": 0.010795,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 20075,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 296,
+          "thinking_tokens": 1613,
+          "cost_usd": 0.010795,
+          "billed_usd": 0.0,
+          "latency_ms": 23249.4,
+          "attempts": 3,
+          "image_input_tokens": 8692,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

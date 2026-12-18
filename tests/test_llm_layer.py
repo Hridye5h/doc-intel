@@ -148,8 +148,9 @@ def _ok():
 
 @pytest.fixture
 def fresh_limits(monkeypatch):
-    from app.storage.db import connect
+    from app.storage.db import connect, init_db
 
+    init_db()  # this file may run on its own, before any test has created the database
     ratelimit.reset_limiters()
     monkeypatch.setattr("app.llm.client.time.sleep", lambda s: None)
     yield
@@ -232,3 +233,24 @@ def test_quota_error_is_http_429_with_reset(client, monkeypatch):
         assert r.json()["error"]["details"]["resets_at"] and int(r.headers["Retry-After"]) > 0
     finally:
         set_llm(None)
+
+
+@pytest.mark.parametrize("model_name", ["ModelAnswer", "PageEnrichment", "QueryAnalysis"])
+def test_gemini_schema_keeps_every_required_property(model_name):
+    """Regression: a field literally named `title` was dropped together with the `title` annotations."""
+    import app.models.llm as m
+    from app.llm.gemini_provider import gemini_schema
+
+    def check(node):
+        if isinstance(node, dict):
+            if "required" in node:
+                assert set(node["required"]) <= set(node.get("properties", {})), node["required"]
+            for v in node.values():
+                check(v)
+        elif isinstance(node, list):
+            for v in node:
+                check(v)
+
+    schema = gemini_schema(getattr(m, model_name))
+    check(schema)
+    assert "$ref" not in str(schema)

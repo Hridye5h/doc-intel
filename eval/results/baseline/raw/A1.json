@@ -1,0 +1,144 @@
+{
+  "pipeline_version": "1",
+  "doc_id": "d_55343d7c",
+  "question": "What were North region sales?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 6.71,
+  "ts": "2026-12-18T21:49:35.214454+00:00",
+  "response": {
+    "query_id": "q_93f8f204b8d7",
+    "doc_id": "d_55343d7c",
+    "question": "What were North region sales?",
+    "answer": "In FY24, North region sales were 8.9 INR lakhs in H1 and 9.5 INR lakhs in H2; in FY25, sales were 9.6 INR lakhs in H1 and 10.4 INR lakhs in H2 (Table 1).",
+    "source": {
+      "pages": [
+        4
+      ],
+      "references": [],
+      "display": "Page 4"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_004_004",
+        "page": 4,
+        "page_label": "4",
+        "label": null,
+        "text": "Table 1: Regional sales (INR lakhs)",
+        "quote": "Table 1: Regional sales (INR lakhs)",
+        "table_cell": null,
+        "supports": "Unit of sales",
+        "bbox": [
+          56.0,
+          124.83,
+          205.41,
+          137.7
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.1483,
+          0.3451,
+          0.1636
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_004_008",
+        "page": 4,
+        "page_label": "4",
+        "label": null,
+        "text": "North 8.9 9.5 9.6 10.4",
+        "quote": "North 8.9 9.5 9.6 10.4",
+        "table_cell": null,
+        "supports": "North region sales across half-years",
+        "bbox": [
+          62.0,
+          183.25,
+          493.23,
+          196.99
+        ],
+        "bbox_norm": [
+          0.1042,
+          0.2177,
+          0.8286,
+          0.234
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 6678.1,
+        "analyze": 0.1,
+        "retrieve": 10.8,
+        "assemble": 457.5,
+        "llm_answer": 6203.2,
+        "verify": 0.5,
+        "status": 0.0,
+        "map_evidence": 4.5
+      },
+      "llm_call_count": 1,
+      "input_tokens": 6920,
+      "cached_tokens": 0,
+      "output_tokens": 396,
+      "thinking_tokens": 786,
+      "cost_usd": 0.005031,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 6920,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 396,
+          "thinking_tokens": 786,
+          "cost_usd": 0.005031,
+          "billed_usd": 0.0,
+          "latency_ms": 6191.3,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

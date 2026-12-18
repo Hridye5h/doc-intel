@@ -1,0 +1,136 @@
+{
+  "pipeline_version": "1",
+  "doc_id": "d_55343d7c",
+  "question": "What were West region's total FY24 sales (H1 + H2)?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 10.43,
+  "ts": "2026-12-18T21:46:58.944673+00:00",
+  "response": {
+    "query_id": "q_2c04247a16eb",
+    "doc_id": "d_55343d7c",
+    "question": "What were West region's total FY24 sales (H1 + H2)?",
+    "answer": "West region's total FY24 sales were 16.7 INR lakhs, based on H1 sales of 8.1 INR lakhs and H2 sales of 8.6 INR lakhs (Table 1).",
+    "source": {
+      "pages": [
+        4
+      ],
+      "references": [],
+      "display": "Page 4"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_004_011",
+        "page": 4,
+        "page_label": "4",
+        "label": null,
+        "text": "West 8.1 8.6 8.8 9.3",
+        "quote": "West 8.1 8.6 8.8 9.3",
+        "table_cell": null,
+        "supports": "West region FY24 H1 and H2 sales figures",
+        "bbox": [
+          62.0,
+          237.25,
+          490.45,
+          250.99
+        ],
+        "bbox_norm": [
+          0.1042,
+          0.2818,
+          0.8239,
+          0.2981
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": {
+      "expression": "h1 + h2",
+      "operands": [
+        {
+          "name": "h1",
+          "value": 8.1,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        },
+        {
+          "name": "h2",
+          "value": 8.6,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        }
+      ],
+      "result": 16.7,
+      "raw_result": 16.7,
+      "result_unit": "INR lakhs",
+      "result_display": "16.7 INR lakhs",
+      "unverified_operands": []
+    },
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 10365.7,
+        "analyze": 0.3,
+        "retrieve": 218.2,
+        "assemble": 1121.7,
+        "llm_answer": 9015.3,
+        "verify": 1.9,
+        "status": 0.3,
+        "map_evidence": 6.5
+      },
+      "llm_call_count": 1,
+      "input_tokens": 6883,
+      "cached_tokens": 0,
+      "output_tokens": 425,
+      "thinking_tokens": 535,
+      "cost_usd": 0.004465,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 6883,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 425,
+          "thinking_tokens": 535,
+          "cost_usd": 0.004465,
+          "billed_usd": 0.0,
+          "latency_ms": 9001.0,
+          "attempts": 2,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

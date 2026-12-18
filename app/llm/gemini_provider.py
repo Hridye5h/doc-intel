@@ -29,15 +29,24 @@ def gemini_schema(model: type[BaseModel]) -> dict:
     defs = raw.pop("$defs", {})
 
     def walk(node):
-        if isinstance(node, dict):
-            if "$ref" in node:
-                name = node["$ref"].split("/")[-1]
-                merged = {**copy.deepcopy(defs[name]), **{k: v for k, v in node.items() if k != "$ref"}}
-                return walk(merged)
-            return {k: walk(v) for k, v in node.items() if k not in _DROP_KEYS}
+        """A schema node: drop annotation keywords, inline $refs. Property *names* are never dropped."""
         if isinstance(node, list):
             return [walk(x) for x in node]
-        return node
+        if not isinstance(node, dict):
+            return node
+        if "$ref" in node:
+            name = node["$ref"].split("/")[-1]
+            merged = {**copy.deepcopy(defs[name]), **{k: v for k, v in node.items() if k != "$ref"}}
+            return walk(merged)
+        out = {}
+        for k, v in node.items():
+            if k in _DROP_KEYS:
+                continue
+            if k == "properties" and isinstance(v, dict):
+                out[k] = {name: walk(sub) for name, sub in v.items()}
+            else:
+                out[k] = walk(v)
+        return out
 
     return walk(raw)
 
@@ -180,6 +189,11 @@ class GeminiProvider:
         ymin, xmin, ymax, xmax = (max(0.0, min(1000.0, float(v))) for v in box)
         return [round(xmin / 1000 * page_w_pt, 2), round(ymin / 1000 * page_h_pt, 2),
                 round(xmax / 1000 * page_w_pt, 2), round(ymax / 1000 * page_h_pt, 2)]
+
+    def pt_to_box(self, bbox_pt, image_w, image_h, page_w_pt, page_h_pt):
+        x0, y0, x1, y1 = bbox_pt
+        return [round(y0 / page_h_pt * 1000), round(x0 / page_w_pt * 1000),
+                round(y1 / page_h_pt * 1000), round(x1 / page_w_pt * 1000)]
 
     def ping(self, model: str) -> None:
         """Checks the key and model with count_tokens, which uses no generation quota."""
