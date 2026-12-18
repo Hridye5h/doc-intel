@@ -1,18 +1,18 @@
 {
-  "pipeline_version": "2",
+  "pipeline_version": "3",
   "doc_id": "d_55343d7c",
   "question": "What were total FY24 H2 sales across all regions?",
   "answer_model": "gemini-3.5-flash-lite",
   "overflow": false,
   "quota_day": "2026-12-18",
   "http_status": 200,
-  "wall_s": 9.83,
-  "ts": "2026-12-18T22:01:31.338831+00:00",
+  "wall_s": 16.95,
+  "ts": "2026-12-18T22:10:54.229365+00:00",
   "response": {
-    "query_id": "q_621c89b2bf05",
+    "query_id": "q_c3892fb65eb8",
     "doc_id": "d_55343d7c",
     "question": "What were total FY24 H2 sales across all regions?",
-    "answer": "Total FY24 H2 sales across all regions were 38.4 INR lakhs (Table 1).",
+    "answer": "Total FY24 H2 sales across all regions were INR 38.4 lakhs, as reported in Table 1.",
     "source": {
       "pages": [
         4,
@@ -36,7 +36,7 @@
           "row": 2,
           "col": 2
         },
-        "supports": "North region FY24 H2 sales",
+        "supports": "North FY24 H2 sales",
         "bbox": [
           271.0,
           181.0,
@@ -70,7 +70,7 @@
           "row": 3,
           "col": 2
         },
-        "supports": "South region FY24 H2 sales",
+        "supports": "South FY24 H2 sales",
         "bbox": [
           271.0,
           199.0,
@@ -104,7 +104,7 @@
           "row": 4,
           "col": 2
         },
-        "supports": "East region FY24 H2 sales",
+        "supports": "East FY24 H2 sales",
         "bbox": [
           271.0,
           217.0,
@@ -138,7 +138,7 @@
           "row": 5,
           "col": 2
         },
-        "supports": "West region FY24 H2 sales",
+        "supports": "West FY24 H2 sales",
         "bbox": [
           271.0,
           235.0,
@@ -172,7 +172,7 @@
           "row": 6,
           "col": 2
         },
-        "supports": "Central region FY24 H2 sales",
+        "supports": "Central FY24 H2 sales",
         "bbox": [
           271.0,
           70.0,
@@ -206,7 +206,7 @@
           "row": 7,
           "col": 2
         },
-        "supports": "Northeast region FY24 H2 sales",
+        "supports": "Northeast FY24 H2 sales",
         "bbox": [
           271.0,
           88.0,
@@ -227,6 +227,40 @@
         ],
         "verified": true,
         "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 5,
+        "page_label": "5",
+        "label": "Table 1",
+        "text": "38.4",
+        "quote": "38.4",
+        "table_cell": {
+          "row": 8,
+          "col": 2
+        },
+        "supports": "Total FY24 H2 sales",
+        "bbox": [
+          271.0,
+          106.0,
+          356.0,
+          124.0
+        ],
+        "bbox_norm": [
+          0.4552,
+          0.1259,
+          0.598,
+          0.1473
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
       }
     ],
     "evidence_status": "sufficient",
@@ -237,45 +271,45 @@
     "assumptions": [],
     "missing_information": null,
     "calculation": {
-      "expression": "north + south + east + west + central + northeast",
+      "expression": "n + s + e + w + c + ne",
       "operands": [
         {
-          "name": "north",
+          "name": "n",
           "value": 9.5,
           "unit": "INR lakhs",
           "evidence_index": 0,
           "grounded": true
         },
         {
-          "name": "south",
+          "name": "s",
           "value": 8.2,
           "unit": "INR lakhs",
           "evidence_index": 1,
           "grounded": true
         },
         {
-          "name": "east",
+          "name": "e",
           "value": 5.3,
           "unit": "INR lakhs",
           "evidence_index": 2,
           "grounded": true
         },
         {
-          "name": "west",
+          "name": "w",
           "value": 8.6,
           "unit": "INR lakhs",
           "evidence_index": 3,
           "grounded": true
         },
         {
-          "name": "central",
+          "name": "c",
           "value": 4.4,
           "unit": "INR lakhs",
           "evidence_index": 4,
           "grounded": true
         },
         {
-          "name": "northeast",
+          "name": "ne",
           "value": 2.4,
           "unit": "INR lakhs",
           "evidence_index": 5,
@@ -299,21 +333,21 @@
     "usage": {
       "answer_model": "gemini-3.5-flash-lite",
       "latency_ms": {
-        "total": 9806.7,
+        "total": 16929.7,
         "analyze": 0.1,
-        "retrieve": 11.5,
-        "assemble": 365.8,
-        "llm_answer": 9420.3,
+        "retrieve": 16.2,
+        "assemble": 609.4,
+        "llm_answer": 16294.8,
         "verify": 3.8,
-        "status": 0.1,
-        "map_evidence": 4.5
+        "status": 0.2,
+        "map_evidence": 4.6
       },
       "llm_call_count": 1,
-      "input_tokens": 7800,
+      "input_tokens": 10627,
       "cached_tokens": 0,
-      "output_tokens": 1125,
-      "thinking_tokens": 2525,
-      "cost_usd": 0.011465,
+      "output_tokens": 1239,
+      "thinking_tokens": 1257,
+      "cost_usd": 0.009428,
       "billed_usd": 0.0,
       "billing_tier": "free",
       "llm_calls": [
@@ -321,16 +355,16 @@
           "model": "gemini-3.5-flash-lite",
           "purpose": "answer",
           "provider": "gemini",
-          "input_tokens": 7800,
+          "input_tokens": 10627,
           "cached_tokens": 0,
           "cache_write_tokens": 0,
-          "output_tokens": 1125,
-          "thinking_tokens": 2525,
-          "cost_usd": 0.011465,
+          "output_tokens": 1239,
+          "thinking_tokens": 1257,
+          "cost_usd": 0.009428,
           "billed_usd": 0.0,
-          "latency_ms": 9409.6,
-          "attempts": 1,
-          "image_input_tokens": 4368,
+          "latency_ms": 16284.4,
+          "attempts": 2,
+          "image_input_tokens": 6552,
           "finish_reason": "STOP",
           "error": null
         }

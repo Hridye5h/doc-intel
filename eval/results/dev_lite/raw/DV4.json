@@ -1,18 +1,18 @@
 {
-  "pipeline_version": "2",
+  "pipeline_version": "3",
   "doc_id": "d_55343d7c",
   "question": "Where do goods go after the Distribution Center?",
   "answer_model": "gemini-3.5-flash-lite",
   "overflow": false,
   "quota_day": "2026-12-18",
   "http_status": 200,
-  "wall_s": 5.6,
-  "ts": "2026-12-18T22:01:17.102099+00:00",
+  "wall_s": 8.93,
+  "ts": "2026-12-18T22:10:33.074154+00:00",
   "response": {
-    "query_id": "q_0938a0e10230",
+    "query_id": "q_be8dd6eef4ce",
     "doc_id": "d_55343d7c",
     "question": "Where do goods go after the Distribution Center?",
-    "answer": "After the Distribution Center, goods go to retailers (Figure 4).",
+    "answer": "After the Distribution Center, goods go to Retailers (Figure 4).",
     "source": {
       "pages": [
         8
@@ -29,10 +29,10 @@
         "page": 8,
         "page_label": "8",
         "label": "Figure 4",
-        "text": "Distribution Center -> Retailers edge in Figure 4",
+        "text": "Distribution Center connects to Retailers in Figure 4",
         "quote": "",
         "table_cell": null,
-        "supports": "Goods go to retailers after the Distribution Center",
+        "supports": "Shows the flow from Distribution Center to Retailers",
         "bbox": [
           57.0,
           127.89,
@@ -47,37 +47,6 @@
         ],
         "bbox_units": "pt",
         "bbox_source": "pdf_drawing",
-        "page_size_pt": [
-          595.28,
-          841.89
-        ],
-        "verified": true,
-        "verification_notes": []
-      },
-      {
-        "evidence_type": "text",
-        "element_id": "e_5534_008_003",
-        "page": 8,
-        "page_label": "8",
-        "label": null,
-        "text": "Figure 4 shows how materials flow from suppliers to retail partners.",
-        "quote": "Figure 4 shows how materials flow from suppliers to retail partners.",
-        "table_cell": null,
-        "supports": "Materials flow to retail partners",
-        "bbox": [
-          56.0,
-          84.71,
-          518.74,
-          99.14
-        ],
-        "bbox_norm": [
-          0.0941,
-          0.1006,
-          0.8714,
-          0.1178
-        ],
-        "bbox_units": "pt",
-        "bbox_source": "pdf_text",
         "page_size_pt": [
           595.28,
           841.89
@@ -105,21 +74,21 @@
     "usage": {
       "answer_model": "gemini-3.5-flash-lite",
       "latency_ms": {
-        "total": 5573.2,
+        "total": 8909.0,
         "analyze": 0.1,
-        "retrieve": 16.7,
-        "assemble": 530.9,
-        "llm_answer": 5017.6,
-        "verify": 0.3,
-        "status": 0.1,
-        "map_evidence": 5.8
+        "retrieve": 12.0,
+        "assemble": 415.1,
+        "llm_answer": 8476.9,
+        "verify": 0.1,
+        "status": 0.0,
+        "map_evidence": 4.1
       },
       "llm_call_count": 1,
-      "input_tokens": 7380,
-      "cached_tokens": 0,
-      "output_tokens": 346,
-      "thinking_tokens": 861,
-      "cost_usd": 0.005232,
+      "input_tokens": 1691,
+      "cached_tokens": 5689,
+      "output_tokens": 253,
+      "thinking_tokens": 198,
+      "cost_usd": 0.001805,
       "billed_usd": 0.0,
       "billing_tier": "free",
       "llm_calls": [
@@ -127,15 +96,15 @@
           "model": "gemini-3.5-flash-lite",
           "purpose": "answer",
           "provider": "gemini",
-          "input_tokens": 7380,
-          "cached_tokens": 0,
+          "input_tokens": 1691,
+          "cached_tokens": 5689,
           "cache_write_tokens": 0,
-          "output_tokens": 346,
-          "thinking_tokens": 861,
-          "cost_usd": 0.005232,
+          "output_tokens": 253,
+          "thinking_tokens": 198,
+          "cost_usd": 0.001805,
           "billed_usd": 0.0,
-          "latency_ms": 5007.1,
-          "attempts": 1,
+          "latency_ms": 8459.8,
+          "attempts": 2,
           "image_input_tokens": 4368,
           "finish_reason": "STOP",
           "error": null

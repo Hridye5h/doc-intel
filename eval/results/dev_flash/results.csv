@@ -1,0 +1,2 @@
+id,category,question,expected,actual,evidence,pages,status,result,model,latency_s,calls,cost_usd,notes
+DV11,diagram,Which component supplies the Warehouse?,Supplier,MODEL_UNAVAILABLE,—,,,FAIL,gemini-3.8-flash,0.0,,,error MODEL_UNAVAILABLE

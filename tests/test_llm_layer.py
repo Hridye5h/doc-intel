@@ -179,6 +179,16 @@ def test_wrapper_gives_up_after_four_attempts(fresh_limits):
     assert prov.calls == 4
 
 
+def test_small_daily_quota_caps_retries_at_two(fresh_limits):
+    from app.llm.base import LLMUnavailable
+
+    prov = _ScriptedProvider([LLMUnavailable("overloaded")] * 4)
+    with pytest.raises(LLMUnavailable):
+        LLM(provider=prov).structured(model="gemini-3.8-flash", purpose="t", system="s", content=[text_part("q")],
+                                      output_format=QueryAnalysis, max_tokens=100, effort="low")
+    assert prov.calls == 2
+
+
 def test_truncation_and_refusal_raise_after_recording(fresh_limits):
     for gen, exc in ((Generation(None, "max_tokens", "MAX_TOKENS", {}), LLMTruncated),
                      (Generation(None, "refusal", "SAFETY", {}), LLMRefused)):

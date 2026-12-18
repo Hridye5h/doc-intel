@@ -1,0 +1,175 @@
+{
+  "pipeline_version": "3",
+  "doc_id": "d_55343d7c",
+  "question": "How much did it increase?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 10.69,
+  "ts": "2026-12-18T22:13:48.939435+00:00",
+  "response": {
+    "query_id": "q_d61975b42f3c",
+    "doc_id": "d_55343d7c",
+    "question": "How much did it increase?",
+    "answer": "Depending on the metric: 1. Revenue growth target for FY2025-26 is 12% (Page 6); 2. Monthly active customers in FY25 increased by 19 thousand from April (46 thousand) to March (65 thousand) (Figure 1, Page 3).",
+    "source": {
+      "pages": [
+        3,
+        6
+      ],
+      "references": [
+        "Figure 1"
+      ],
+      "display": "Page 3, Page 6, Figure 1"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_006_003",
+        "page": 6,
+        "page_label": "6",
+        "label": null,
+        "text": "For FY2025-26 the company targets revenue growth of 12%",
+        "quote": "For FY2025-26 the company targets revenue growth of 12%",
+        "table_cell": null,
+        "supports": "Revenue growth target for FY2025-26",
+        "bbox": [
+          56.0,
+          84.71,
+          531.06,
+          99.14
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.1006,
+          0.8921,
+          0.1178
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "chart_value",
+        "element_id": "e_5534_003_007",
+        "page": 3,
+        "page_label": "3",
+        "label": "Figure 1",
+        "text": "FY25 monthly active customers are 46 thousand in April and 65 thousand in March",
+        "quote": "",
+        "table_cell": null,
+        "supports": "Monthly active customers in April and March of FY25",
+        "bbox": [
+          75.13,
+          131.0,
+          520.15,
+          346.0
+        ],
+        "bbox_norm": [
+          0.1262,
+          0.1556,
+          0.8738,
+          0.411
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_image",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 0.95,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [
+      "Revenue growth target for FY2025-26",
+      "Increase in monthly active customers during FY25"
+    ],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": {
+      "expression": "mar - apr",
+      "operands": [
+        {
+          "name": "mar",
+          "value": 65.0,
+          "unit": "thousand",
+          "evidence_index": 1,
+          "grounded": true
+        },
+        {
+          "name": "apr",
+          "value": 46.0,
+          "unit": "thousand",
+          "evidence_index": 1,
+          "grounded": true
+        }
+      ],
+      "result": 19.0,
+      "raw_result": 19.0,
+      "result_unit": "thousand",
+      "result_display": "19 thousand",
+      "unverified_operands": []
+    },
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [
+      "approximate_visual_reading"
+    ],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 10668.9,
+        "analyze": 0.1,
+        "retrieve": 9.8,
+        "assemble": 434.8,
+        "llm_answer": 10214.1,
+        "verify": 5.2,
+        "status": 0.2,
+        "map_evidence": 4.1
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7599,
+      "cached_tokens": 0,
+      "output_tokens": 587,
+      "thinking_tokens": 2341,
+      "cost_usd": 0.0096,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7599,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 587,
+          "thinking_tokens": 2341,
+          "cost_usd": 0.0096,
+          "billed_usd": 0.0,
+          "latency_ms": 10204.7,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

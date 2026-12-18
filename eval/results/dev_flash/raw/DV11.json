@@ -1,0 +1,21 @@
+{
+  "pipeline_version": "3",
+  "doc_id": "d_55343d7c",
+  "question": "Which component supplies the Warehouse?",
+  "answer_model": "gemini-3.8-flash",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 503,
+  "wall_s": 18.59,
+  "ts": "2026-12-18T22:13:17.075178+00:00",
+  "response": {
+    "error": {
+      "code": "MODEL_UNAVAILABLE",
+      "message": "Gemini API error 503.",
+      "details": {
+        "query_id": "q_de4848175ff1"
+      },
+      "request_id": "req_7bedd833d720"
+    }
+  }
+}

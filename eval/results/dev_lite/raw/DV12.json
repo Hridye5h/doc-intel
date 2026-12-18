@@ -1,18 +1,18 @@
 {
-  "pipeline_version": "2",
+  "pipeline_version": "3",
   "doc_id": "d_55343d7c",
   "question": "What do the notes say about events after the balance sheet date?",
   "answer_model": "gemini-3.5-flash-lite",
   "overflow": false,
   "quota_day": "2026-12-18",
   "http_status": 200,
-  "wall_s": 9.99,
-  "ts": "2026-12-18T22:02:11.073550+00:00",
+  "wall_s": 4.72,
+  "ts": "2026-12-18T22:11:27.967651+00:00",
   "response": {
-    "query_id": "q_e1fa0f782282",
+    "query_id": "q_d0f2b609286d",
     "doc_id": "d_55343d7c",
     "question": "What do the notes say about events after the balance sheet date?",
-    "answer": "The notes to the accounts state that there were no material events after the balance sheet date (Note 5, page 9).",
+    "answer": "The notes to the accounts state that there were no material events after the balance sheet date.",
     "source": {
       "pages": [
         9
@@ -27,8 +27,8 @@
         "page": 9,
         "page_label": "9",
         "label": null,
-        "text": "5.There were no material events after the balance sheet date.",
-        "quote": "5.There were no material events after the balance sheet date.",
+        "text": "5. There were no material events after the balance sheet date.",
+        "quote": "5. There were no material events after the balance sheet date.",
         "table_cell": null,
         "supports": "states that there were no material events after the balance sheet date",
         "bbox": [
@@ -72,21 +72,21 @@
     "usage": {
       "answer_model": "gemini-3.5-flash-lite",
       "latency_ms": {
-        "total": 9966.6,
+        "total": 4701.7,
         "analyze": 0.1,
-        "retrieve": 10.4,
-        "assemble": 794.6,
-        "llm_answer": 9157.4,
+        "retrieve": 11.6,
+        "assemble": 668.7,
+        "llm_answer": 4016.5,
         "verify": 0.2,
         "status": 0.0,
-        "map_evidence": 3.2
+        "map_evidence": 3.9
       },
       "llm_call_count": 1,
       "input_tokens": 6964,
       "cached_tokens": 0,
-      "output_tokens": 272,
-      "thinking_tokens": 301,
-      "cost_usd": 0.003522,
+      "output_tokens": 257,
+      "thinking_tokens": 383,
+      "cost_usd": 0.003689,
       "billed_usd": 0.0,
       "billing_tier": "free",
       "llm_calls": [
@@ -97,12 +97,12 @@
           "input_tokens": 6964,
           "cached_tokens": 0,
           "cache_write_tokens": 0,
-          "output_tokens": 272,
-          "thinking_tokens": 301,
-          "cost_usd": 0.003522,
+          "output_tokens": 257,
+          "thinking_tokens": 383,
+          "cost_usd": 0.003689,
           "billed_usd": 0.0,
-          "latency_ms": 9148.2,
-          "attempts": 2,
+          "latency_ms": 4005.6,
+          "attempts": 1,
           "image_input_tokens": 4368,
           "finish_reason": "STOP",
           "error": null

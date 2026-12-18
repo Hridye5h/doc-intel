@@ -1,0 +1,173 @@
+{
+  "pipeline_version": "3",
+  "doc_id": "d_55343d7c",
+  "question": "What was Industrial segment revenue in FY25, in INR lakhs?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 9.16,
+  "ts": "2026-12-18T22:14:06.340049+00:00",
+  "response": {
+    "query_id": "q_0d3f5e50506a",
+    "doc_id": "d_55343d7c",
+    "question": "What was Industrial segment revenue in FY25, in INR lakhs?",
+    "answer": "Industrial segment revenue in FY25 was INR 37.125 lakhs, calculated by applying the 45% share from Figure 2 to the total full-year revenue of INR 82.5 lakhs.",
+    "source": {
+      "pages": [
+        3,
+        7
+      ],
+      "references": [
+        "Figure 2"
+      ],
+      "display": "Page 3, Page 7, Figure 2"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_007_003",
+        "page": 7,
+        "page_label": "7",
+        "label": null,
+        "text": "Full-year revenue reached INR 82.5 lakhs.",
+        "quote": "Full-year revenue reached INR 82.5 lakhs.",
+        "table_cell": null,
+        "supports": "Total revenue in FY25",
+        "bbox": [
+          56.0,
+          84.71,
+          526.38,
+          113.64
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.1006,
+          0.8843,
+          0.135
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_003_008",
+        "page": 3,
+        "page_label": "3",
+        "label": "Figure 2",
+        "text": "45%",
+        "quote": "45%",
+        "table_cell": {
+          "row": 0,
+          "col": 1
+        },
+        "supports": "Industrial segment revenue share",
+        "bbox": [
+          137.74,
+          396.0,
+          457.54,
+          626.0
+        ],
+        "bbox_norm": [
+          0.2314,
+          0.4704,
+          0.7686,
+          0.7436
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_image",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": {
+      "expression": "total_revenue * industrial_share / 100",
+      "operands": [
+        {
+          "name": "total_revenue",
+          "value": 82.5,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        },
+        {
+          "name": "industrial_share",
+          "value": 45.0,
+          "unit": "%",
+          "evidence_index": 1,
+          "grounded": true
+        }
+      ],
+      "result": 37.125,
+      "raw_result": 37.125,
+      "result_unit": "INR lakhs",
+      "result_display": "37.125 INR lakhs",
+      "unverified_operands": []
+    },
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 9138.4,
+        "analyze": 0.1,
+        "retrieve": 13.6,
+        "assemble": 402.2,
+        "llm_answer": 8717.4,
+        "verify": 0.8,
+        "status": 0.1,
+        "map_evidence": 3.5
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7540,
+      "cached_tokens": 0,
+      "output_tokens": 519,
+      "thinking_tokens": 629,
+      "cost_usd": 0.005132,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7540,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 519,
+          "thinking_tokens": 629,
+          "cost_usd": 0.005132,
+          "billed_usd": 0.0,
+          "latency_ms": 8707.1,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

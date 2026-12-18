@@ -26,6 +26,7 @@ __all__ = ["LLM", "get_llm", "set_llm", "CallLog", "CallRecord", "LLMError", "LL
 log = structlog.get_logger()
 T = TypeVar("T", bound=BaseModel)
 MAX_BACKOFF_S = 60.0
+SMALL_DAILY_QUOTA = 50  # requests per day at or below which retries are capped at 2 attempts
 
 
 def make_provider() -> Provider:
@@ -89,6 +90,12 @@ class LLM:
             check()  # fail before counting a request against the daily allowance
         limiter = get_limiter(model)
         attempts_allowed = 1 if self.provider.self_retrying else max(1, s.llm_wrapper_retries)
+        if limiter.rpd is not None and limiter.rpd <= SMALL_DAILY_QUOTA:
+            # every failed attempt (503, timeout) still counts against a tiny daily allowance
+            attempts_allowed = min(attempts_allowed, 2)
+        if limiter.rpd is not None and limiter.rpd <= SMALL_DAILY_QUOTA:
+            # every failed attempt (503, timeout) still counts against a tiny daily allowance
+            attempts_allowed = min(attempts_allowed, 2)
         rec = CallRecord(model=model, purpose=purpose, provider=self.provider.name,
                          billing_tier=self.provider.billing_tier)
         t0 = time.perf_counter()
