@@ -21,6 +21,7 @@ class QueryOptions(BaseModel):
     use_cache: bool = True
     allow_escalation: bool = True
     include_debug: bool = False
+    answer_model: str | None = Field(default=None, description="Override the answer model (must be an allowed model)")
 
 
 class QueryRequest(BaseModel):

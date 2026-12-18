@@ -78,8 +78,9 @@ class Client:
         r.raise_for_status()
         return r.json()
 
-    def ask(self, doc_id: str, question: str) -> tuple[int, dict]:
-        r = self.http.post(f"/v1/documents/{doc_id}/query", json={"question": question, "options": {"use_cache": True}})
+    def ask(self, doc_id: str, question: str, model: str | None = None) -> tuple[int, dict]:
+        opts = {"use_cache": True, **({"answer_model": model} if model else {})}
+        r = self.http.post(f"/v1/documents/{doc_id}/query", json={"question": question, "options": opts})
         try:
             return r.status_code, r.json()
         except ValueError:
@@ -94,10 +95,19 @@ def quota_by_model(health: dict) -> dict[str, dict]:
     return {q["model"]: q for q in (health.get("checks", {}).get("quota") or [])}
 
 
+def quota_day_now() -> str:
+    from zoneinfo import ZoneInfo
+
+    return dt.datetime.now(ZoneInfo("America/Los_Angeles")).date().isoformat()
+
+
 def plan_run(args, client: Client, docs: dict, questions: list[dict], health: dict) -> dict:
     pv = health.get("pipeline_version")
     models = health.get("models", {})
-    plan = {"pipeline_version": pv, "docs": {}, "skipped": [], "pending": [], "done": []}
+    answer_model = args.answer_model or models.get("answer")
+    run_models = {answer_model} | ({args.overflow_model} if args.overflow_model else set())
+    plan = {"pipeline_version": pv, "docs": {}, "skipped": [], "pending": [], "done": [],
+            "answer_model": answer_model, "overflow_model": args.overflow_model}
     for key, name in docs.items():
         pdf = Path(args.docs_dir) / name
         if not pdf.exists() and name == "acme_fy25.pdf":
@@ -118,15 +128,22 @@ def plan_run(args, client: Client, docs: dict, questions: list[dict], health: di
             continue
         raw = load_raw(Path(args.out), q["id"])
         answered = bool(raw and raw.get("pipeline_version") == pv and raw.get("doc_id") == d["doc_id"]
-                        and raw.get("question") == q["question"] and raw.get("http_status") == 200)
+                        and raw.get("question") == q["question"] and raw.get("http_status") == 200
+                        and raw.get("answer_model") in run_models)
         (plan["done"] if answered else plan["pending"]).append(q["id"])
     plan["answer_calls"] = math.ceil(CALLS_PER_QUESTION * len(plan["pending"]))
     plan["enrich_calls"] = sum(d.get("enrich_calls", 0) for d in plan["docs"].values())
     quota = quota_by_model(health)
-    plan["answer_model"], plan["enrich_model"] = models.get("answer"), models.get("enrich")
-    plan["answer_remaining"] = (quota.get(models.get("answer")) or {}).get("remaining_today")
+    plan["enrich_model"] = models.get("enrich")
+    rem = (quota.get(answer_model) or {}).get("remaining_today")
+    plan["primary_remaining"] = rem
+    if args.overflow_model:
+        orem = (quota.get(args.overflow_model) or {}).get("remaining_today")
+        plan["overflow_remaining"] = orem
+        rem = None if rem is None or orem is None else rem + orem
+    plan["answer_remaining"] = rem
     plan["enrich_remaining"] = (quota.get(models.get("enrich")) or {}).get("remaining_today")
-    plan["resets_at"] = (quota.get(models.get("answer")) or {}).get("resets_at")
+    plan["resets_at"] = (quota.get(answer_model) or {}).get("resets_at")
     return plan
 
 
@@ -139,8 +156,10 @@ def print_plan(plan: dict, resume: bool) -> None:
     print(f"  questions: {len(plan['pending'])} to ask, {len(plan['done'])} already answered"
           f"{' (skipped with --resume)' if resume else ' (served from the answer cache)'}, "
           f"{len(plan['skipped'])} skipped (document missing)")
+    over = (f" + overflow {plan['overflow_model']} ({plan.get('overflow_remaining')} left)"
+            if plan.get("overflow_model") else "")
     print(f"  estimated requests: {plan['answer_calls']} answer ({plan['answer_model']}; "
-          f"{plan['answer_remaining']} left today), {plan['enrich_calls']} enrichment ({plan['enrich_model']}; "
+          f"{plan['primary_remaining']} left today{over}), {plan['enrich_calls']} enrichment ({plan['enrich_model']}; "
           f"{plan['enrich_remaining']} left today); quota resets {plan['resets_at']}")
 
 
@@ -168,19 +187,27 @@ def run(args, client: Client, docs: dict, questions: list[dict], plan: dict) -> 
                        "warnings": full.get("warnings"), "processing": full.get("processing")}
     (out / "ingestion.json").write_text(json.dumps(ingest, indent=2), encoding="utf-8")
     stop_reason = "complete"
+    model = plan["answer_model"]
     for q in questions:
         if q["id"] in plan["skipped"] or (args.resume and q["id"] in plan["done"]):
             continue
         d = plan["docs"][q["doc"]]
-        t0 = time.perf_counter()
-        status, body = client.ask(d["doc_id"], q["question"])
-        wall = round(time.perf_counter() - t0, 2)
-        code = (body.get("error") or {}).get("code")
+        while True:
+            t0 = time.perf_counter()
+            status, body = client.ask(d["doc_id"], q["question"], model)
+            wall = round(time.perf_counter() - t0, 2)
+            code = (body.get("error") or {}).get("code")
+            if status == 429 and code == "QUOTA_EXHAUSTED" and plan.get("overflow_model") and model != plan["overflow_model"]:
+                print(f"  {q['id']}: {model} QUOTA_EXHAUSTED, switching to overflow model {plan['overflow_model']}")
+                model = plan["overflow_model"]
+                continue
+            break
         if status == 429 and code == "QUOTA_EXHAUSTED":
             stop_reason = f"quota exhausted at {q['id']}; resets {(body['error'].get('details') or {}).get('resets_at')}"
             print(f"  {q['id']}: QUOTA_EXHAUSTED, stopping. Continue after the reset with --resume.")
             break
         raw = {"pipeline_version": plan["pipeline_version"], "doc_id": d["doc_id"], "question": q["question"],
+               "answer_model": model, "overflow": model != plan["answer_model"], "quota_day": quota_day_now(),
                "http_status": status, "wall_s": wall, "ts": dt.datetime.now(dt.timezone.utc).isoformat(),
                "response": body}
         raw_path(out, q["id"]).write_text(json.dumps(raw, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -209,23 +236,25 @@ def _pct(xs, p):
 
 def report(args, questions: list[dict], plan: dict | None, stop_reason: str | None) -> None:
     out = Path(args.out)
-    rows, scores = [], []
+    rows, scores, raws = [], [], []
     for q in questions:
         raw = load_raw(out, q["id"])
         if not raw:
             rows.append({"id": q["id"], "category": q["category"], "question": q["question"], "expected": q["expected"],
                          "actual": "(not run)", "evidence": "", "pages": "", "status": "", "result": "NOT RUN",
-                         "latency_s": "", "calls": "", "cost_usd": ""})
+                         "model": "", "latency_s": "", "calls": "", "cost_usd": ""})
             continue
         resp = raw["response"]
         s = score(q, resp if raw["http_status"] == 200 else {"error": resp.get("error") or {"code": raw["http_status"]}})
         scores.append((q, s, resp))
+        raws.append(raw)
         usage = resp.get("usage") or {}
         rows.append({
             "id": q["id"], "category": q["category"], "question": q["question"], "expected": q["expected"],
             "actual": (resp.get("answer") or (resp.get("error") or {}).get("code") or "(no answer)").replace("\n", " "),
             "evidence": _ev_summary(resp), "pages": ",".join(map(str, (resp.get("source") or {}).get("pages") or [])),
             "status": resp.get("evidence_status") or "", "result": "PASS" if s.passed else "FAIL",
+            "model": (raw.get("answer_model") or usage.get("answer_model") or "") + (" (overflow)" if raw.get("overflow") else ""),
             "latency_s": round(((usage.get("latency_ms") or {}).get("total") or 0) / 1000, 1),
             "calls": usage.get("llm_call_count", ""), "cost_usd": usage.get("cost_usd", ""),
             "notes": "; ".join(s.notes),
@@ -250,17 +279,26 @@ def report(args, questions: list[dict], plan: dict | None, stop_reason: str | No
                             and r.get("evidence_status") == "insufficient")
     prec = [s.page_precision for _, s in answerable if s.page_precision is not None]
     by_model: dict[str, int] = {}
-    for _, _, r in scores:
+    by_day: dict[tuple[str, str], int] = {}
+    for raw, (_, _, r) in zip(raws, scores):
+        if r.get("cache") == "hit":
+            continue
         for c in (r.get("usage") or {}).get("llm_calls") or []:
             by_model[c["model"]] = by_model.get(c["model"], 0) + 1
+            k = (raw.get("quota_day") or "?", c["model"])
+            by_day[k] = by_day.get(k, 0) + 1
+    answered_by = {}
+    for raw in raws:
+        m = (raw.get("answer_model") or "?") + (" (overflow)" if raw.get("overflow") else "")
+        answered_by[m] = answered_by.get(m, 0) + 1
     ingest = {}
     if (out / "ingestion.json").exists():
         ingest = json.loads((out / "ingestion.json").read_text(encoding="utf-8"))
 
     lines = [f"# Evaluation report", "",
-             f"Generated {dt.datetime.now().strftime('%Y-%m-%d %H:%M')} · questions file `{args.questions}` · "
-             f"pipeline version {plan.get('pipeline_version') if plan else '?'}"
-             + (f" · answer model `{plan['answer_model']}`" if plan else ""), ""]
+             f"Generated {dt.datetime.now().strftime('%Y-%m-%d %H:%M')} · questions file `{Path(args.questions).name}` · "
+             f"pipeline version {plan.get('pipeline_version') if plan else '?'} · questions answered by "
+             + (", ".join(f"`{m}` {n_}" for m, n_ in answered_by.items()) or "none"), ""]
     if stop_reason and stop_reason != "complete":
         lines += [f"> **Run incomplete:** {stop_reason}. Rows marked NOT RUN are pending.", ""]
     lines += ["## Summary", "",
@@ -276,6 +314,8 @@ def report(args, questions: list[dict], plan: dict | None, stop_reason: str | No
               f"- Latency per question: p50 {_pct(lat, 50) or 0:.1f} s, p95 {_pct(lat, 95) or 0:.1f} s",
               f"- Model calls per question: mean {(sum(calls) / len(calls)) if calls else 0:.2f}; by model "
               + (", ".join(f"`{m}` {k}" for m, k in by_model.items()) or "none"),
+              "- Requests by quota day (midnight Pacific) and model: "
+              + (", ".join(f"{d_} `{m}` {k}" for (d_, m), k in sorted(by_day.items())) or "none"),
               f"- Cost: paid-tier equivalent ${sum(cost):.4f} total, ${(sum(cost) / len(cost)) if cost else 0:.4f} "
               f"per question; **billed $0.00** (Gemini free tier)", ""]
     if ingest:
@@ -288,11 +328,11 @@ def report(args, questions: list[dict], plan: dict | None, stop_reason: str | No
                          f"| {llm.get('cost_usd', 0)} | {proc.get('total_ms')} |")
         lines.append("")
     lines += ["## Results", "",
-              "| ID | Category | Question | Expected | Actual | Evidence | Pages | Status | Result | Latency s | Calls | Cost $ (paid-tier equiv.) |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+              "| ID | Category | Question | Expected | Actual | Evidence | Pages | Status | Result | Model | Latency s | Calls | Cost $ (paid-tier equiv.) |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         cells = [r["id"], r["category"], r["question"], r["expected"], r["actual"], r["evidence"], r["pages"],
-                 r["status"], f"**{r['result']}**", r["latency_s"], r["calls"], r["cost_usd"]]
+                 r["status"], f"**{r['result']}**", r["model"], r["latency_s"], r["calls"], r["cost_usd"]]
         lines.append("| " + " | ".join(str(c).replace("|", "/").replace("\n", " ") for c in cells) + " |")
     fails = [(r["id"], r.get("notes")) for r in rows if r["result"] == "FAIL"]
     lines += ["", "## Failure notes (automatic)", ""]
@@ -314,6 +354,8 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="print the request estimate and exit")
     ap.add_argument("--rescore", action="store_true", help="re-score stored responses only (no server calls)")
     ap.add_argument("--api-key")
+    ap.add_argument("--answer-model", help="answer model for this run (default: the server's ANSWER_MODEL)")
+    ap.add_argument("--overflow-model", help="free model to switch to when the answer model's daily quota runs out")
     args = ap.parse_args(argv)
     only = set(args.only.split(",")) if args.only else None
     docs, questions = load_questions(Path(args.questions), only)

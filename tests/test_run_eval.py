@@ -31,13 +31,14 @@ def _ok(question):
 
 class FakeClient:
     def __init__(self, remaining=20, quota_after=None):
-        self.remaining, self.quota_after, self.asked = remaining, quota_after, []
+        self.remaining, self.quota_after, self.asked, self.models = remaining, quota_after, [], []
 
     def health(self):
         return {"status": "ok", "pipeline_version": "1",
                 "models": {"answer": "gemini-3.8-flash", "enrich": "gemini-3.5-flash-lite"},
                 "checks": {"quota": [{"model": "gemini-3.8-flash", "remaining_today": self.remaining,
                                       "resets_at": "2026-12-20T00:00:00-08:00"},
+                                     {"model": "gemini-3.6-flash", "remaining_today": 20},
                                      {"model": "gemini-3.5-flash-lite", "remaining_today": 500}]}}
 
     def get_doc(self, doc_id):
@@ -46,9 +47,11 @@ class FakeClient:
     def upload(self, pdf):
         raise AssertionError("already ingested")
 
-    def ask(self, doc_id, question):
+    def ask(self, doc_id, question, model=None):
         self.asked.append(question)
-        if self.quota_after is not None and len(self.asked) > self.quota_after:
+        self.models.append(model)
+        primary = sum(1 for m in self.models if m in (None, "gemini-3.8-flash"))
+        if self.quota_after is not None and model in (None, "gemini-3.8-flash") and primary > self.quota_after:
             return 429, {"error": {"code": "QUOTA_EXHAUSTED", "details": {"resets_at": "tomorrow"}}}
         return 200, _ok(question)
 
@@ -102,3 +105,22 @@ def test_dry_run_and_only(setup, capsys):
     assert go(client, "--dry-run") == 0 and client.asked == []
     assert "estimated requests: 3 answer" in capsys.readouterr().out
     assert go(client, "--only", "abstain") == 0 and client.asked == ["Salary?"]
+
+
+def test_overflow_model_takes_over_and_is_labelled(setup):
+    go, out = setup
+    client = FakeClient(quota_after=1)
+    assert go(client, "--overflow-model", "gemini-3.6-flash") == 0
+    assert client.models == ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-3.6-flash"]          # 2nd question retried on the overflow model
+    raw_b = json.loads((out / "raw" / "B.json").read_text(encoding="utf-8"))
+    assert raw_b["overflow"] is True and raw_b["answer_model"] == "gemini-3.6-flash"
+    report = (out / "REPORT.md").read_text(encoding="utf-8")
+    assert "gemini-3.6-flash (overflow)" in report and "Requests by quota day" in report
+
+
+def test_answer_model_flag_is_sent_and_recorded(setup):
+    go, out = setup
+    client = FakeClient()
+    assert go(client, "--answer-model", "gemini-3.5-flash-lite") == 0
+    assert set(client.models) == {"gemini-3.5-flash-lite"}
+    assert "`gemini-3.5-flash-lite` 2" in (out / "REPORT.md").read_text(encoding="utf-8")

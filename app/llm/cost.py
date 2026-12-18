@@ -25,6 +25,18 @@ def model_info(model: str) -> dict | None:
     return load_pricing().get(model)
 
 
+def allowed_answer_models(provider: str) -> list[str]:
+    """Models a query may ask for: listed for this provider and, on the Gemini free tier, with a daily allowance."""
+    out = []
+    for name, info in load_pricing().items():
+        if info.get("provider") != provider:
+            continue
+        if provider == "gemini" and not ((info.get("free_tier") or {}).get("rpd")):
+            continue
+        out.append(name)
+    return out
+
+
 def free_tier_limits(model: str) -> dict | None:
     info = model_info(model)
     return (info or {}).get("free_tier")

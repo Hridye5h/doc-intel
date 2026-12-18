@@ -28,6 +28,12 @@ models:
     prices:
       - {from: "2026-01-01", input: 0.75, output: 3.75, cache_read: 0.075}
       - {from: "2027-01-01", input: 1.50, output: 7.50, cache_read: 0.15}
+  gemini-3.6-flash:            # previous-generation Flash; own free-tier counter (overflow answer model)
+    provider: gemini
+    free_tier: {rpm: 5, tpm: 250000, rpd: 20}
+    prices:
+      - {from: "2026-01-01", input: 0.75, output: 3.75, cache_read: 0.075}
+      - {from: "2027-01-01", input: 1.50, output: 7.50, cache_read: 0.15}
   gemini-3.5-flash-lite:
     provider: gemini
     free_tier: {rpm: 15, tpm: 250000, rpd: 500}

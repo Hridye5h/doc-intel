@@ -28,9 +28,22 @@ def _prompt(name: str) -> str:
     return (get_settings().prompts_dir / name).read_text(encoding="utf-8")
 
 
-def cache_key(doc_id: str, question: str) -> str:
+def cache_key(doc_id: str, question: str, model: str | None = None) -> str:
     norm = " ".join(question.lower().split())
-    return hashlib.sha256(f"{doc_id}|{norm}|{get_settings().pipeline_version}".encode()).hexdigest()
+    s = get_settings()
+    return hashlib.sha256(f"{doc_id}|{norm}|{s.pipeline_version}|{model or s.answer_model}".encode()).hexdigest()
+
+
+def resolve_answer_model(requested: str | None) -> str:
+    s = get_settings()
+    if not requested:
+        return s.answer_model
+    from app.llm.cost import allowed_answer_models
+
+    allowed = allowed_answer_models(s.llm_provider)
+    if requested not in allowed:
+        raise AppError("INVALID_OPTION", f"answer_model must be one of {allowed}.", 400, {"allowed": allowed})
+    return requested
 
 
 def answer_question(doc_id: str, question: str, options: dict | None = None) -> dict:
@@ -50,7 +63,8 @@ def answer_question(doc_id: str, question: str, options: dict | None = None) -> 
         raise AppError("DOCUMENT_FAILED", "Ingestion failed for this document.", 409,
                        {"error_code": doc.get("error_code"), "message": doc.get("error_message")})
 
-    key = cache_key(doc_id, question)
+    answer_model = resolve_answer_model(options.get("answer_model"))
+    key = cache_key(doc_id, question, answer_model)
     if options.get("use_cache", True):
         cached = repo.find_cached_query(key)
         if cached and cached["response"].get("evidence_status"):
@@ -62,7 +76,7 @@ def answer_question(doc_id: str, question: str, options: dict | None = None) -> 
     rec = StageRecorder("query", query_id)
     calls = CallLog("query", query_id)
     deadline = time.time() + s.query_deadline_s
-    trace: dict = {"rounds": []}
+    trace: dict = {"rounds": [], "answer_model": answer_model}
     t0 = time.perf_counter()
 
     # 1. analysis
@@ -95,7 +109,7 @@ def answer_question(doc_id: str, question: str, options: dict | None = None) -> 
               {"type": "text", "text": "<document_outline>\n" + ctx_mod.outline_text(doc) + "\n</document_outline>"}]
 
     pages = list(retr.pages)
-    model = s.answer_model
+    model = answer_model
     model_answer: ModelAnswer | None = None
     verification: dict = {"passed": False, "rounds": 0, "checks_failed": [], "escalated": False}
     feedback: str | None = None
@@ -221,6 +235,7 @@ def _finish(doc, query_id, question, key, result, evidence, verification, retr, 
         "warnings": result.get("warnings", []),
         "cache": "miss",
         "usage": {
+            "answer_model": trace.get("answer_model"),
             "latency_ms": {"total": total_ms, **rec.totals()},
             **calls.summary(),
             "llm_calls": [{k: v for k, v in c.as_dict().items() if k in (

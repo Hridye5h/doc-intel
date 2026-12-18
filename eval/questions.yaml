@@ -94,7 +94,7 @@ questions:
      expected_pages: [[7, 5]], expected_status: sufficient}
   - {id: R1, category: real_pdf, doc: resnet,
      question: "What top-5 error did the ResNet ensemble achieve on the ImageNet test set?",
-     answer_type: number, expected: "3.57%", value: 3.57, expected_pages: [[1]], expected_status: sufficient}
+     answer_type: number, expected: "3.57%", value: 3.57, expected_pages: [[1, 2, 6, 7]], expected_status: sufficient}
   - {id: R2, category: real_pdf, doc: resnet,
      question: "In Table 1, how many blocks does the 50-layer network use in conv3_x?",
      answer_type: number, expected: "4", value: 4, expected_pages: [[5]], expected_status: sufficient}
