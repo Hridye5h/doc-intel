@@ -1,0 +1,24 @@
+# Dev questions for tuning thresholds and prompts (PLAN.md §I.2): same documents, different facts from the
+# graded set. Never tune on questions.yaml.
+docs:
+  acme: acme_fy25.pdf
+
+questions:
+  - {id: DV1, category: text, doc: acme, question: "How many people did the company employ at year end?",
+     answer_type: number, expected: "1,240", value: 1240, expected_pages: [[1, 6]], expected_status: sufficient}
+  - {id: DV2, category: table, doc: acme, question: "What were East region sales in FY24 H1?",
+     answer_type: number, expected: "5.0 INR lakhs", value: 5.0, expected_pages: [[4]], expected_status: sufficient}
+  - {id: DV3, category: chart, doc: acme, question: "What share of revenue did the Consumer segment contribute?",
+     answer_type: number, expected: "15%", value: 15, expected_pages: [[3]], expected_status: sufficient}
+  - {id: DV4, category: diagram, doc: acme, question: "Where do goods go after the Distribution Center?",
+     answer_type: text, expected: "Retailers", must_include: ["Retailer"], expected_pages: [[8]],
+     expected_status: sufficient}
+  - {id: DV5, category: table, doc: acme, question: "How many people work at Plant B?",
+     answer_type: number, expected: "160", value: 160, expected_pages: [[6]], expected_status: sufficient}
+  - {id: DV6, category: numeric, doc: acme, question: "What were total FY24 H2 sales across all regions?",
+     answer_type: number, expected: "38.4 lakhs", value: 38.4, expected_pages: [[5, 4]], expected_status: sufficient}
+  - {id: DV7, category: abstain, doc: acme, question: "How many retail stores does Acme operate?",
+     answer_type: abstain, expected: "Not in the document", expected_pages: [], expected_status: insufficient}
+  - {id: DV8, category: scanned, doc: acme, question: "How are property, plant and equipment carried in the accounts?",
+     answer_type: text, expected: "At cost less depreciation", must_include: ["cost", "depreciation"],
+     expected_pages: [[9]], expected_status: sufficient}

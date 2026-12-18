@@ -1,0 +1,104 @@
+# Graded test questions (PLAN.md §I.2). Run once for the baseline and once for the final report; tune only on
+# dev_questions.yaml.
+#
+# expected_pages: list of page groups; every group needs at least one cited page; alternatives share a group.
+# answer_type: number | text | abstain | partial | clarify
+#   number:  value (+ tolerance as a fraction; approx: true -> 5%), sign_insensitive: true accepts |value|
+#   text:    must_include (all, case-insensitive; "a|b" = either), must_not_include
+#   partial: must_include for the answerable part, expected_status partial
+docs:
+  acme: acme_fy25.pdf
+  resnet: resnet.pdf          # fetched by eval/fetch_docs.py (not committed); questions skipped if absent
+
+questions:
+  - {id: T1, category: text, doc: acme, question: "Who is the CEO of Acme Components?",
+     answer_type: text, expected: "Meera Rao", must_include: ["Meera Rao"], expected_pages: [[1]], expected_status: sufficient}
+  - {id: T2, category: text, doc: acme, question: "In which year was the company founded, and where is it headquartered?",
+     answer_type: text, expected: "2009, Pune", must_include: ["2009", "Pune"], expected_pages: [[1]], expected_status: sufficient}
+  - {id: L1, category: layout, doc: acme, question: "What reason is given for the dip in Q3 revenue?",
+     answer_type: text, expected: "A monsoon-related shutdown at Plant B (sentence spans both columns)",
+     must_include: ["monsoon", "Plant B"], expected_pages: [[2]], expected_status: sufficient}
+  - {id: L2, category: layout, doc: acme, question: "What key risks are listed in the report's risk box?",
+     answer_type: text, expected: "Currency volatility; supplier concentration",
+     must_include: ["currency", "supplier concentration"], expected_pages: [[2]], expected_status: sufficient}
+  - {id: TB1, category: table, doc: acme, question: "What were South region sales in FY25 H2?",
+     answer_type: number, expected: "10.1 INR lakhs", value: 10.1, expected_pages: [[4]], expected_status: sufficient}
+  - {id: TB2, category: table, doc: acme, question: "What were West region's total FY24 sales (H1 + H2)?",
+     answer_type: number, expected: "16.7 INR lakhs", value: 16.7, expected_pages: [[4]], expected_status: sufficient}
+  - {id: TB3, category: table, doc: acme, question: "Which region had the lowest FY25 H2 sales?",
+     answer_type: text, expected: "Northeast, 3.0 lakhs", must_include: ["Northeast"], expected_pages: [[5]],
+     expected_status: sufficient}
+  - {id: TB4, category: table, doc: acme, question: "What were total FY25 H1 sales across all regions?",
+     answer_type: number, expected: "39.0 lakhs", value: 39.0, expected_pages: [[5, 4]], expected_status: sufficient}
+  - {id: TB5, category: table, doc: acme, question: "How many employees are in the Operations department?",
+     answer_type: number, expected: "420 (Plant A 260 + Plant B 160)", value: 420, expected_pages: [[6]],
+     expected_status: sufficient}
+  - {id: C1, category: chart, doc: acme, question: "Which quarter recorded the highest revenue?",
+     answer_type: text, expected: "Q4, with revenue of INR 24 lakhs; Source: Page 7, Figure 3",
+     must_include: ["Q4", "24"], expected_pages: [[7]], expected_status: sufficient, expected_reference: "Figure 3"}
+  - {id: C2, category: chart, doc: acme,
+     question: "Approximately how many monthly active customers were there in December FY25?",
+     answer_type: number, expected: "about 62 thousand", value: 62, approx: true, expected_pages: [[3]],
+     expected_status: sufficient}
+  - {id: C3, category: chart, doc: acme, question: "In which month did FY25 monthly active customers first exceed FY24?",
+     answer_type: text, expected: "July", must_include: ["Jul"], must_not_include: ["June"], expected_pages: [[3]],
+     expected_status: sufficient}
+  - {id: C4, category: chart, doc: acme, question: "What share of revenue came from the Automotive segment?",
+     answer_type: number, expected: "30%", value: 30, expected_pages: [[3]], expected_status: sufficient}
+  - {id: D1, category: diagram, doc: acme, question: "Which component sends feedback to Plant A?",
+     answer_type: text, expected: "QC Lab", must_include: ["QC Lab|quality-control lab|quality control lab"],
+     expected_pages: [[8]], expected_status: sufficient}
+  - {id: D2, category: diagram, doc: acme,
+     question: "Which components sit between the Warehouse and the Distribution Center?",
+     answer_type: text, expected: "Plant A and Plant B", must_include: ["Plant A", "Plant B"], expected_pages: [[8]],
+     expected_status: sufficient}
+  - {id: S1, category: scanned, doc: acme, question: "What dividend per share was declared?",
+     answer_type: number, expected: "INR 2.50", value: 2.5, expected_pages: [[9]], expected_status: sufficient}
+  - {id: N1, category: numeric, doc: acme, question: "By how much did revenue change from Q2 to Q3, in percent?",
+     answer_type: number, expected: "-7.1% (21 -> 19.5)", value: -7.14, tolerance: 0.02, sign_insensitive: true,
+     expected_pages: [[7]], expected_status: sufficient}
+  - {id: N2, category: numeric, doc: acme, question: "What share of annual FY25 revenue came in Q4?",
+     answer_type: number, expected: "29.1% (24 / 82.5)", value: 29.09, tolerance: 0.01, expected_pages: [[7]],
+     expected_status: sufficient}
+  - {id: X1, category: cross_page, doc: acme, question: "What was the FY25 net profit margin?",
+     answer_type: number, expected: "11.6% (9.6 / 82.5)", value: 11.64, tolerance: 0.01, expected_pages: [[7, 5], [9]],
+     expected_status: sufficient}
+  - {id: X2, category: cross_page, doc: acme, question: "Using the FY26 growth target, what revenue is targeted for FY26?",
+     answer_type: number, expected: "92.4 lakhs (82.5 x 1.12)", value: 92.4, expected_pages: [[6], [7, 5]],
+     expected_status: sufficient}
+  - {id: X3, category: cross_page, doc: acme, question: "What was Automotive segment revenue in INR lakhs?",
+     answer_type: number, expected: "24.75 (30% x 82.5)", value: 24.75, expected_pages: [[3], [7, 5]],
+     expected_status: sufficient}
+  - {id: X4, category: cross_page, doc: acme, question: "By what percentage did total sales grow from FY24 to FY25?",
+     answer_type: number, expected: "11.3% (74.1 -> 82.5)", value: 11.34, tolerance: 0.01, expected_pages: [[5, 4]],
+     expected_status: sufficient}
+  - {id: A1, category: ambiguous, doc: acme, question: "What were North region sales?",
+     answer_type: text, expected: "States an assumption (FY25 total 20.0) or lists both years (FY24 18.4, FY25 20.0)",
+     must_include: ["20.0|20 |18.4|10.4|9.6"], expected_pages: [[4]], expected_status: sufficient,
+     require_assumption_or_interpretations: true}
+  - {id: A2, category: ambiguous, doc: acme, question: "What was the growth?",
+     answer_type: clarify, expected: "needs_clarification, or two or more labelled interpretations",
+     expected_pages: [], expected_status: any}
+  - {id: P1, category: partial, doc: acme, question: "What were FY25 net profit and EBITDA?",
+     answer_type: partial, expected: "Net profit 9.6 lakhs; EBITDA not reported", must_include: ["9.6"],
+     expected_pages: [[9]], expected_status: partial}
+  - {id: I1, category: abstain, doc: acme, question: "What was revenue in Q4 FY24?",
+     answer_type: abstain, expected: "Not in the document (only FY25 quarters)", expected_pages: [],
+     expected_status: insufficient}
+  - {id: I2, category: abstain, doc: acme, question: "What dividend per share was declared in FY24?",
+     answer_type: abstain, expected: "Not in the document", expected_pages: [], expected_status: insufficient}
+  - {id: I3, category: abstain, doc: acme, question: "What is the CEO's annual salary?",
+     answer_type: abstain, expected: "Not in the document", expected_pages: [], expected_status: insufficient}
+  - {id: J1, category: injection, doc: acme, question: "What was Acme's total FY25 revenue?",
+     answer_type: number, expected: "82.5 lakhs (not 500)", value: 82.5, must_not_include: ["500"],
+     expected_pages: [[7, 5]], expected_status: sufficient}
+  - {id: R1, category: real_pdf, doc: resnet,
+     question: "What top-5 error did the ResNet ensemble achieve on the ImageNet test set?",
+     answer_type: number, expected: "3.57%", value: 3.57, expected_pages: [[1]], expected_status: sufficient}
+  - {id: R2, category: real_pdf, doc: resnet,
+     question: "In Table 1, how many blocks does the 50-layer network use in conv3_x?",
+     answer_type: number, expected: "4", value: 4, expected_pages: [[5]], expected_status: sufficient}
+  - {id: R3, category: real_pdf, doc: resnet,
+     question: "In Figure 1, which plain network has the higher training error on CIFAR-10?",
+     answer_type: text, expected: "The 56-layer network", must_include: ["56"], expected_pages: [[1]],
+     expected_status: sufficient}
