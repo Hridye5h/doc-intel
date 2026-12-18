@@ -1,0 +1,118 @@
+{
+  "pipeline_version": "3",
+  "doc_id": "d_55343d7c",
+  "question": "What share of revenue came from the Automotive segment?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 6.16,
+  "ts": "2026-12-18T22:18:05.663768+00:00",
+  "response": {
+    "query_id": "q_125c9b0dd168",
+    "doc_id": "d_55343d7c",
+    "question": "What share of revenue came from the Automotive segment?",
+    "answer": "The Automotive segment accounted for 30% of revenue in FY25 (Figure 2).",
+    "source": {
+      "pages": [
+        3
+      ],
+      "references": [
+        "Figure 2"
+      ],
+      "display": "Page 3, Figure 2"
+    },
+    "evidence": [
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_003_008",
+        "page": 3,
+        "page_label": "3",
+        "label": "Figure 2",
+        "text": "Automotive segment slice in the pie chart labelled 30%",
+        "quote": "Automotive",
+        "table_cell": {
+          "row": 2,
+          "col": 0
+        },
+        "supports": "Automotive segment revenue share percentage",
+        "bbox": [
+          137.74,
+          396.0,
+          457.54,
+          626.0
+        ],
+        "bbox_norm": [
+          0.2314,
+          0.4704,
+          0.7686,
+          0.7436
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_image",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 6143.2,
+        "analyze": 0.1,
+        "retrieve": 16.4,
+        "assemble": 710.3,
+        "llm_answer": 5411.6,
+        "verify": 0.2,
+        "status": 0.0,
+        "map_evidence": 3.8
+      },
+      "llm_call_count": 1,
+      "input_tokens": 10604,
+      "cached_tokens": 0,
+      "output_tokens": 278,
+      "thinking_tokens": 619,
+      "cost_usd": 0.005424,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 10604,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 278,
+          "thinking_tokens": 619,
+          "cost_usd": 0.005424,
+          "billed_usd": 0.0,
+          "latency_ms": 5402.8,
+          "attempts": 1,
+          "image_input_tokens": 6552,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

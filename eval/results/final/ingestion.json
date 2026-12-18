@@ -1,0 +1,81 @@
+{
+  "acme": {
+    "doc_id": "d_55343d7c",
+    "status": "ready_with_warnings",
+    "pages": 10,
+    "warnings": [
+      {
+        "code": "PROMPT_INJECTION_SUSPECTED",
+        "page": 10,
+        "message": "text that reads like instructions to an AI assistant (hidden: tiny font); it is treated as document content only"
+      }
+    ],
+    "processing": {
+      "total_ms": 10391,
+      "stages_ms": {
+        "assemble": 48.3,
+        "chunking": 0.7,
+        "enrichment": 777.4,
+        "figures": 48.2,
+        "index": 578.8,
+        "layout": 1.8,
+        "ocr": 5039.1,
+        "open": 0.3,
+        "persist": 41.3,
+        "render": 732.3,
+        "tables": 2936.5,
+        "text_layer": 10.3
+      },
+      "failures": [],
+      "llm": {
+        "calls": 0,
+        "input_tokens": 0,
+        "cached_tokens": 0,
+        "output_tokens": 0,
+        "thinking_tokens": 0,
+        "errors": 0,
+        "cost_usd": 0,
+        "billed_usd": 0,
+        "by_model": {},
+        "llm_call_count": 0,
+        "billing_tier": "free"
+      }
+    }
+  },
+  "resnet": {
+    "doc_id": "d_1e0651b6",
+    "status": "ready",
+    "pages": 12,
+    "warnings": [],
+    "processing": {
+      "total_ms": 12291,
+      "stages_ms": {
+        "assemble": 64.1,
+        "chunking": 3.3,
+        "enrichment": 773.6,
+        "figures": 117.0,
+        "index": 3873.5,
+        "layout": 24.7,
+        "open": 0.4,
+        "persist": 55.5,
+        "render": 677.3,
+        "tables": 6453.7,
+        "text_layer": 102.2
+      },
+      "failures": [],
+      "llm": {
+        "calls": 0,
+        "input_tokens": 0,
+        "cached_tokens": 0,
+        "output_tokens": 0,
+        "thinking_tokens": 0,
+        "errors": 0,
+        "cost_usd": 0,
+        "billed_usd": 0,
+        "by_model": {},
+        "llm_call_count": 0,
+        "billing_tier": "free"
+      }
+    }
+  }
+}

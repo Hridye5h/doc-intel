@@ -14,6 +14,7 @@ What the engine does not do well, the constraints it runs under, and what would 
 | Scanned pages | OCR errors in small print, heavy noise, handwriting or strong rotation | RapidOCR is a CPU model; only small skews are corrected. The vision model's transcription is used only when OCR is weak |
 | Underspecified questions | A question like "What was the growth?" may be answered with one reading instead of asking which metric or period | Ambiguity is detected by rules and by the answer model; the LLM query analysis that would catch more cases is off to save requests |
 | Prompt injection | Text addressed to an AI assistant is flagged by patterns; a cleverly worded instruction may not match | The answer prompt also treats all document text as content, never as instructions, so detection is a second line of defence |
+| Source line without the figure | An answer about a chart may show "Source: Page 7" instead of "Page 7, Figure 3" | The figure or table label is added only when the model cites that element; if it cites a sentence or a caption about the chart, the label is missing (3 of 29 answers in the final run). Linking captions and in-figure text to their figure would fix it |
 | Captions | A figure without a "Figure N" caption gets a label from the vision model, or none | Captions are matched by pattern near the region |
 
 ## Constraints

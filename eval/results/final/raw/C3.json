@@ -1,0 +1,124 @@
+{
+  "pipeline_version": "3",
+  "doc_id": "d_55343d7c",
+  "question": "In which month did FY25 monthly active customers first exceed FY24?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 7.31,
+  "ts": "2026-12-18T22:17:59.507302+00:00",
+  "response": {
+    "query_id": "q_00e297eab056",
+    "doc_id": "d_55343d7c",
+    "question": "In which month did FY25 monthly active customers first exceed FY24?",
+    "answer": "FY25 monthly active customers first exceeded FY24 in July, with 55 thousand customers compared to 53 thousand (Figure 1).",
+    "source": {
+      "pages": [
+        3
+      ],
+      "references": [
+        "Figure 1"
+      ],
+      "display": "Page 3, Figure 1"
+    },
+    "evidence": [
+      {
+        "evidence_type": "chart_value",
+        "element_id": "e_5534_003_007",
+        "page": 3,
+        "page_label": "3",
+        "label": "Figure 1",
+        "text": "Figure 1 line chart: Jul data points show FY25 at 55 and FY24 at 53",
+        "quote": "",
+        "table_cell": null,
+        "supports": "Monthly active customers for FY24 and FY25 in July",
+        "bbox": [
+          75.13,
+          131.0,
+          520.15,
+          346.0
+        ],
+        "bbox_norm": [
+          0.1262,
+          0.1556,
+          0.8738,
+          0.411
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_image",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [
+      "approximate_visual_reading",
+      {
+        "code": "PROMPT_INJECTION_SUSPECTED",
+        "message": "The pages used contain text that reads like instructions to an AI assistant; it was ignored.",
+        "element_ids": [
+          "e_5534_010_003"
+        ]
+      }
+    ],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 7299.3,
+        "analyze": 0.1,
+        "retrieve": 12.4,
+        "assemble": 465.7,
+        "llm_answer": 6817.7,
+        "verify": 0.7,
+        "status": 0.0,
+        "map_evidence": 2.1
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7787,
+      "cached_tokens": 0,
+      "output_tokens": 309,
+      "thinking_tokens": 335,
+      "cost_usd": 0.003946,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7787,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 309,
+          "thinking_tokens": 335,
+          "cost_usd": 0.003946,
+          "billed_usd": 0.0,
+          "latency_ms": 6813.2,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

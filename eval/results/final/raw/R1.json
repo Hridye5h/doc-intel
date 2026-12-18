@@ -1,0 +1,118 @@
+{
+  "pipeline_version": "3",
+  "doc_id": "d_1e0651b6",
+  "question": "What top-5 error did the ResNet ensemble achieve on the ImageNet test set?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 7.23,
+  "ts": "2026-12-18T22:20:53.311231+00:00",
+  "response": {
+    "query_id": "q_b986ae6ffb71",
+    "doc_id": "d_1e0651b6",
+    "question": "What top-5 error did the ResNet ensemble achieve on the ImageNet test set?",
+    "answer": "The ResNet ensemble achieved a top-5 error of 3.57% on the ImageNet test set (Table 5).",
+    "source": {
+      "pages": [
+        6
+      ],
+      "references": [
+        "Table 5"
+      ],
+      "display": "Page 6, Table 5"
+    },
+    "evidence": [
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_1e06_006_026",
+        "page": 6,
+        "page_label": "6",
+        "label": "Table 5",
+        "text": "3.57",
+        "quote": "3.57",
+        "table_cell": {
+          "row": 3,
+          "col": 1
+        },
+        "supports": "The top-5 error of the ResNet ensemble on the ImageNet test set.",
+        "bbox": [
+          196.49,
+          499.7,
+          276.5,
+          512.15
+        ],
+        "bbox_norm": [
+          0.3211,
+          0.6309,
+          0.4518,
+          0.6467
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          612.0,
+          792.0
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 7209.4,
+        "analyze": 0.1,
+        "retrieve": 48.0,
+        "assemble": 1036.0,
+        "llm_answer": 6120.4,
+        "verify": 0.3,
+        "status": 0.0,
+        "map_evidence": 4.0
+      },
+      "llm_call_count": 1,
+      "input_tokens": 15678,
+      "cached_tokens": 0,
+      "output_tokens": 298,
+      "thinking_tokens": 688,
+      "cost_usd": 0.007168,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 15678,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 298,
+          "thinking_tokens": 688,
+          "cost_usd": 0.007168,
+          "billed_usd": 0.0,
+          "latency_ms": 6109.6,
+          "attempts": 1,
+          "image_input_tokens": 4408,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

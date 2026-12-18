@@ -1,0 +1,169 @@
+{
+  "pipeline_version": "3",
+  "doc_id": "d_1e0651b6",
+  "question": "In Table 1, how many blocks does the 50-layer network use in conv3_x?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 18.51,
+  "ts": "2026-12-18T22:21:11.820557+00:00",
+  "response": {
+    "query_id": "q_928b7e4fbc5f",
+    "doc_id": "d_1e0651b6",
+    "question": "In Table 1, how many blocks does the 50-layer network use in conv3_x?",
+    "answer": "In Table 1, the 50-layer network uses 4 blocks in conv3_x (Table 1).",
+    "source": {
+      "pages": [
+        5
+      ],
+      "references": [
+        "Table 1"
+      ],
+      "display": "Page 5, Table 1"
+    },
+    "evidence": [
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_1e06_005_031",
+        "page": 5,
+        "page_label": "5",
+        "label": "Table 1",
+        "text": "50-layer",
+        "quote": "50-layer",
+        "table_cell": {
+          "row": 0,
+          "col": 4
+        },
+        "supports": "Refers to the 50-layer network column in Table 1.",
+        "bbox": [
+          294.29,
+          73.78,
+          352.51,
+          80.92
+        ],
+        "bbox_norm": [
+          0.4809,
+          0.0932,
+          0.576,
+          0.1022
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          612.0,
+          792.0
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_1e06_005_031",
+        "page": 5,
+        "page_label": "5",
+        "label": "Table 1",
+        "text": "  1×1, 128  3×3, 128 ×4 1×1, 512",
+        "quote": "  1×1, 128  3×3, 128 ×4 1×1, 512",
+        "table_cell": {
+          "row": 4,
+          "col": 4
+        },
+        "supports": "Shows 4 blocks for conv3_x in the 50-layer network.",
+        "bbox": [
+          294.29,
+          124.1,
+          352.51,
+          149.96
+        ],
+        "bbox_norm": [
+          0.4809,
+          0.1567,
+          0.576,
+          0.1893
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          612.0,
+          792.0
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 2,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 18485.2,
+        "analyze": 0.1,
+        "retrieve": 10.8,
+        "assemble": 2406.8,
+        "llm_answer": 16059.3,
+        "verify": 3.1,
+        "status": 0.0,
+        "map_evidence": 4.1
+      },
+      "llm_call_count": 2,
+      "input_tokens": 43174,
+      "cached_tokens": 0,
+      "output_tokens": 768,
+      "thinking_tokens": 1741,
+      "cost_usd": 0.019225,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 21553,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 326,
+          "thinking_tokens": 570,
+          "cost_usd": 0.008706,
+          "billed_usd": 0.0,
+          "latency_ms": 7114.8,
+          "attempts": 1,
+          "image_input_tokens": 8692,
+          "finish_reason": "STOP",
+          "error": null
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer_retry",
+          "provider": "gemini",
+          "input_tokens": 21621,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 442,
+          "thinking_tokens": 1171,
+          "cost_usd": 0.010519,
+          "billed_usd": 0.0,
+          "latency_ms": 8925.3,
+          "attempts": 1,
+          "image_input_tokens": 8692,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

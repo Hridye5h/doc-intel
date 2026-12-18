@@ -343,6 +343,9 @@ def report(args, questions: list[dict], plan: dict | None, stop_reason: str | No
 
 
 def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):  # answers may contain ₹ etc.; the Windows console is cp1252
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base-url", default="http://127.0.0.1:8000")
     ap.add_argument("--questions", default=str(ROOT / "questions.yaml"))

@@ -1,0 +1,165 @@
+{
+  "pipeline_version": "3",
+  "doc_id": "d_55343d7c",
+  "question": "What was the growth?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 15.27,
+  "ts": "2026-12-18T22:19:57.675803+00:00",
+  "response": {
+    "query_id": "q_91a666d965c8",
+    "doc_id": "d_55343d7c",
+    "question": "What was the growth?",
+    "answer": "Depending on the interpretation, the document states: (1) Target revenue growth for FY2025-26 is 12% (Outlook and people, page 6); (2) Central and Northeast sales regions are expected to grow faster than the company average (Page 5).",
+    "source": {
+      "pages": [
+        5,
+        6
+      ],
+      "references": [],
+      "display": "Page 5, Page 6"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_006_003",
+        "page": 6,
+        "page_label": "6",
+        "label": null,
+        "text": "For FY2025-26 the company targets revenue growth of 12%",
+        "quote": "For FY2025-26 the company targets revenue growth of 12%",
+        "table_cell": null,
+        "supports": "Target revenue growth for FY2025-26",
+        "bbox": [
+          56.0,
+          84.71,
+          531.06,
+          99.14
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.1006,
+          0.8921,
+          0.1178
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_005_002",
+        "page": 5,
+        "page_label": "5",
+        "label": null,
+        "text": "Both are expected to grow faster than the company average as distribution improves.",
+        "quote": "Both are expected to grow faster than the company average as distribution improves.",
+        "table_cell": null,
+        "supports": "Regional growth expectations for Central and Northeast",
+        "bbox": [
+          56.0,
+          157.21,
+          351.29,
+          171.64
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.1867,
+          0.5901,
+          0.2039
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 0.95,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [
+      "Target revenue growth for FY2025-26",
+      "Regional sales growth expectations"
+    ],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 2,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 15243.8,
+        "analyze": 0.1,
+        "retrieve": 11.1,
+        "assemble": 780.2,
+        "llm_answer": 14444.4,
+        "verify": 3.0,
+        "status": 0.1,
+        "map_evidence": 3.8
+      },
+      "llm_call_count": 2,
+      "input_tokens": 14496,
+      "cached_tokens": 0,
+      "output_tokens": 1514,
+      "thinking_tokens": 3263,
+      "cost_usd": 0.016291,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7196,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1075,
+          "thinking_tokens": 1844,
+          "cost_usd": 0.009456,
+          "billed_usd": 0.0,
+          "latency_ms": 9139.0,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer_retry",
+          "provider": "gemini",
+          "input_tokens": 7300,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 439,
+          "thinking_tokens": 1419,
+          "cost_usd": 0.006835,
+          "billed_usd": 0.0,
+          "latency_ms": 5283.6,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

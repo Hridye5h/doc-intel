@@ -1,0 +1,175 @@
+{
+  "pipeline_version": "3",
+  "doc_id": "d_55343d7c",
+  "question": "How many employees are in the Operations department?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-18",
+  "http_status": 200,
+  "wall_s": 5.12,
+  "ts": "2026-12-18T22:17:39.275409+00:00",
+  "response": {
+    "query_id": "q_18dbd28ebb9c",
+    "doc_id": "d_55343d7c",
+    "question": "How many employees are in the Operations department?",
+    "answer": "There are 420 employees in the Operations department, with 260 at Plant A and 160 at Plant B (Table 2, page 6).",
+    "source": {
+      "pages": [
+        6
+      ],
+      "references": [
+        "Table 2"
+      ],
+      "display": "Page 6, Table 2"
+    },
+    "evidence": [
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_006_006",
+        "page": 6,
+        "page_label": "6",
+        "label": "Table 2",
+        "text": "260",
+        "quote": "260",
+        "table_cell": {
+          "row": 1,
+          "col": 2
+        },
+        "supports": "Plant A headcount",
+        "bbox": [
+          346.0,
+          177.5,
+          446.0,
+          195.5
+        ],
+        "bbox_norm": [
+          0.5812,
+          0.2108,
+          0.7492,
+          0.2322
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_006_006",
+        "page": 6,
+        "page_label": "6",
+        "label": "Table 2",
+        "text": "160",
+        "quote": "160",
+        "table_cell": {
+          "row": 2,
+          "col": 2
+        },
+        "supports": "Plant B headcount",
+        "bbox": [
+          346.0,
+          195.5,
+          446.0,
+          213.5
+        ],
+        "bbox_norm": [
+          0.5812,
+          0.2322,
+          0.7492,
+          0.2536
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": {
+      "expression": "a + b",
+      "operands": [
+        {
+          "name": "a",
+          "value": 260.0,
+          "unit": null,
+          "evidence_index": 0,
+          "grounded": true
+        },
+        {
+          "name": "b",
+          "value": 160.0,
+          "unit": null,
+          "evidence_index": 1,
+          "grounded": true
+        }
+      ],
+      "result": 420.0,
+      "raw_result": 420.0,
+      "result_unit": null,
+      "result_display": "420",
+      "unverified_operands": []
+    },
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 5093.8,
+        "analyze": 0.1,
+        "retrieve": 10.0,
+        "assemble": 479.3,
+        "llm_answer": 4597.3,
+        "verify": 1.4,
+        "status": 0.2,
+        "map_evidence": 4.7
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7521,
+      "cached_tokens": 0,
+      "output_tokens": 509,
+      "thinking_tokens": 582,
+      "cost_usd": 0.004984,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7521,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 509,
+          "thinking_tokens": 582,
+          "cost_usd": 0.004984,
+          "billed_usd": 0.0,
+          "latency_ms": 4577.7,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}
