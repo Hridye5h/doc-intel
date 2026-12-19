@@ -1,0 +1,168 @@
+{
+  "pipeline_version": "5",
+  "doc_id": "d_55343d7c",
+  "question": "What was the FY25 net profit margin?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 13.98,
+  "ts": "2026-12-19T16:20:24.490745+00:00",
+  "response": {
+    "query_id": "q_968bf111e920",
+    "doc_id": "d_55343d7c",
+    "question": "What was the FY25 net profit margin?",
+    "answer": "The FY25 net profit margin was 11.64%, based on a net profit of INR 9.6 lakhs and a full-year revenue of INR 82.5 lakhs.",
+    "source": {
+      "pages": [
+        7,
+        9
+      ],
+      "references": [],
+      "display": "Page 7, Page 9"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_007_003",
+        "page": 7,
+        "page_label": "7",
+        "label": null,
+        "text": "Full-year revenue reached INR 82.5 lakhs.",
+        "quote": "Full-year revenue reached INR 82.5 lakhs.",
+        "table_cell": null,
+        "supports": "FY25 revenue",
+        "bbox": [
+          56.0,
+          84.71,
+          526.38,
+          113.64
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.1006,
+          0.8843,
+          0.135
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "ocr_text",
+        "element_id": "e_5534_009_003",
+        "page": 9,
+        "page_label": "9",
+        "label": null,
+        "text": "1. Net profit for FY25 was INR 9.6 lakhs ( 9,60,000).",
+        "quote": "1. Net profit for FY25 was INR 9.6 lakhs ( 9,60,000).",
+        "table_cell": null,
+        "supports": "FY25 net profit",
+        "bbox": [
+          52.02,
+          107.36,
+          370.46,
+          125.18
+        ],
+        "bbox_norm": [
+          0.0874,
+          0.1275,
+          0.6223,
+          0.1487
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "ocr",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": {
+      "expression": "net_profit / revenue * 100",
+      "operands": [
+        {
+          "name": "net_profit",
+          "value": 9.6,
+          "unit": "INR lakhs",
+          "evidence_index": 1,
+          "grounded": true
+        },
+        {
+          "name": "revenue",
+          "value": 82.5,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        }
+      ],
+      "result": 11.64,
+      "raw_result": 11.636363636363637,
+      "result_unit": "%",
+      "result_display": "11.64%",
+      "unverified_operands": []
+    },
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 13940.2,
+        "analyze": 0.2,
+        "retrieve": 111.1,
+        "assemble": 1972.9,
+        "llm_answer": 11846.8,
+        "verify": 1.4,
+        "status": 0.1,
+        "map_evidence": 6.7
+      },
+      "llm_call_count": 1,
+      "input_tokens": 10641,
+      "cached_tokens": 0,
+      "output_tokens": 536,
+      "thinking_tokens": 1047,
+      "cost_usd": 0.00715,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 10641,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 536,
+          "thinking_tokens": 1047,
+          "cost_usd": 0.00715,
+          "billed_usd": 0.0,
+          "latency_ms": 11833.2,
+          "attempts": 2,
+          "image_input_tokens": 6552,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

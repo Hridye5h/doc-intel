@@ -1,0 +1,115 @@
+{
+  "pipeline_version": "5",
+  "doc_id": "d_55343d7c",
+  "question": "Which components sit between the Warehouse and the Distribution Center?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 5.72,
+  "ts": "2026-12-19T16:19:39.192112+00:00",
+  "response": {
+    "query_id": "q_498f54b4acf3",
+    "doc_id": "d_55343d7c",
+    "question": "Which components sit between the Warehouse and the Distribution Center?",
+    "answer": "Plant A and Plant B sit between the Warehouse and the Distribution Center (Figure 4).",
+    "source": {
+      "pages": [
+        8
+      ],
+      "references": [
+        "Figure 4"
+      ],
+      "display": "Page 8, Figure 4"
+    },
+    "evidence": [
+      {
+        "evidence_type": "diagram_relation",
+        "element_id": "e_5534_008_013",
+        "page": 8,
+        "page_label": "8",
+        "label": "Figure 4",
+        "text": "Edges from Warehouse lead to Plant A and Plant B, which in turn have edges leading to Distribution Center.",
+        "quote": "",
+        "table_cell": null,
+        "supports": "Plant A and Plant B sit between the Warehouse and the Distribution Center",
+        "bbox": [
+          57.0,
+          127.89,
+          528.0,
+          561.89
+        ],
+        "bbox_norm": [
+          0.0958,
+          0.1519,
+          0.887,
+          0.6674
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_drawing",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 5686.0,
+        "analyze": 0.1,
+        "retrieve": 59.5,
+        "assemble": 1088.1,
+        "llm_answer": 4529.5,
+        "verify": 0.1,
+        "status": 0.1,
+        "map_evidence": 4.5
+      },
+      "llm_call_count": 1,
+      "input_tokens": 11878,
+      "cached_tokens": 0,
+      "output_tokens": 277,
+      "thinking_tokens": 266,
+      "cost_usd": 0.004921,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 11878,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 277,
+          "thinking_tokens": 266,
+          "cost_usd": 0.004921,
+          "billed_usd": 0.0,
+          "latency_ms": 4513.7,
+          "attempts": 1,
+          "image_input_tokens": 8736,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

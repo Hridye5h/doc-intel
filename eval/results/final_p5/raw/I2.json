@@ -1,0 +1,79 @@
+{
+  "pipeline_version": "5",
+  "doc_id": "d_55343d7c",
+  "question": "What dividend per share was declared in FY24?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 9.07,
+  "ts": "2026-12-19T16:21:34.905779+00:00",
+  "response": {
+    "query_id": "q_3564f2a506c0",
+    "doc_id": "d_55343d7c",
+    "question": "What dividend per share was declared in FY24?",
+    "answer": null,
+    "source": {
+      "pages": [],
+      "references": [],
+      "display": null
+    },
+    "evidence": [],
+    "evidence_status": "insufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": "The annual report contains accounts for FY25 (including a dividend of INR 2.50 per share in the notes), but does not state the dividend per share for FY24.",
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 9038.9,
+        "analyze": 0.1,
+        "retrieve": 12.9,
+        "assemble": 691.5,
+        "llm_answer": 8328.8,
+        "verify": 0.0,
+        "status": 0.0,
+        "map_evidence": 4.9
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7781,
+      "cached_tokens": 0,
+      "output_tokens": 176,
+      "thinking_tokens": 1027,
+      "cost_usd": 0.005342,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7781,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 176,
+          "thinking_tokens": 1027,
+          "cost_usd": 0.005342,
+          "billed_usd": 0.0,
+          "latency_ms": 8318.4,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

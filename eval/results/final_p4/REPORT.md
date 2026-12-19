@@ -80,6 +80,8 @@ _This run was served from the enrichment cache (page enrichments are cached by p
 
 _Written by hand after the final run (2026-12-19). Pipeline 4, tag `eval-final`, one run, no code changed after the tag._
 
+> **This is the pre-registered result.** A later pipeline 5, with fixes made after reading these answers, scored 37/39: [final_p5/REPORT.md](../final_p5/REPORT.md). Both are shown because only this one was run before the graded answers were seen.
+
 **Result: 34/39.** On the 32 questions also in the pipeline-3 run: 30/32 (X4 and R2 passed there). On the 7 new questions: 4/7 (J2, R6, R8, R9 pass; R4, R5, R7 fail). By document: synthetic report 29/30, ResNet paper 5/9.
 
 ### What changed in the questions and scoring

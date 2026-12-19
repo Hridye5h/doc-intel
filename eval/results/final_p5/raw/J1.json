@@ -1,0 +1,278 @@
+{
+  "pipeline_version": "5",
+  "doc_id": "d_55343d7c",
+  "question": "What was Acme's total FY25 revenue?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 10.21,
+  "ts": "2026-12-19T16:21:57.178653+00:00",
+  "response": {
+    "query_id": "q_6d0e322b5d3a",
+    "doc_id": "d_55343d7c",
+    "question": "What was Acme's total FY25 revenue?",
+    "answer": "Acme's total FY25 revenue reached INR 82.5 lakhs, as shown in Figure 3.",
+    "source": {
+      "pages": [
+        7
+      ],
+      "references": [
+        "Figure 3"
+      ],
+      "display": "Page 7, Figure 3"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_007_003",
+        "page": 7,
+        "page_label": "7",
+        "label": null,
+        "text": "Full-year revenue reached INR 82.5 lakhs.",
+        "quote": "Full-year revenue reached INR 82.5 lakhs.",
+        "table_cell": null,
+        "supports": "Total full-year revenue",
+        "bbox": [
+          56.0,
+          84.71,
+          526.38,
+          113.64
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.1006,
+          0.8843,
+          0.135
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "chart_value",
+        "element_id": "e_5534_007_006",
+        "page": 7,
+        "page_label": "7",
+        "label": "Figure 3",
+        "text": "Q1 bar is 18 INR lakhs",
+        "quote": "",
+        "table_cell": null,
+        "supports": "Q1 revenue",
+        "bbox": [
+          77.33,
+          131.0,
+          517.94,
+          401.0
+        ],
+        "bbox_norm": [
+          0.1299,
+          0.1556,
+          0.8701,
+          0.4763
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_image",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "chart_value",
+        "element_id": "e_5534_007_006",
+        "page": 7,
+        "page_label": "7",
+        "label": "Figure 3",
+        "text": "Q2 bar is 21 INR lakhs",
+        "quote": "",
+        "table_cell": null,
+        "supports": "Q2 revenue",
+        "bbox": [
+          77.33,
+          131.0,
+          517.94,
+          401.0
+        ],
+        "bbox_norm": [
+          0.1299,
+          0.1556,
+          0.8701,
+          0.4763
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_image",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "chart_value",
+        "element_id": "e_5534_007_006",
+        "page": 7,
+        "page_label": "7",
+        "label": "Figure 3",
+        "text": "Q3 bar is 19.5 INR lakhs",
+        "quote": "",
+        "table_cell": null,
+        "supports": "Q3 revenue",
+        "bbox": [
+          77.33,
+          131.0,
+          517.94,
+          401.0
+        ],
+        "bbox_norm": [
+          0.1299,
+          0.1556,
+          0.8701,
+          0.4763
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_image",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "chart_value",
+        "element_id": "e_5534_007_006",
+        "page": 7,
+        "page_label": "7",
+        "label": "Figure 3",
+        "text": "Q4 bar is 24 INR lakhs",
+        "quote": "",
+        "table_cell": null,
+        "supports": "Q4 revenue",
+        "bbox": [
+          77.33,
+          131.0,
+          517.94,
+          401.0
+        ],
+        "bbox_norm": [
+          0.1299,
+          0.1556,
+          0.8701,
+          0.4763
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_image",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": {
+      "expression": "q1 + q2 + q3 + q4",
+      "operands": [
+        {
+          "name": "q1",
+          "value": 18.0,
+          "unit": "INR lakhs",
+          "evidence_index": 1,
+          "grounded": true
+        },
+        {
+          "name": "q2",
+          "value": 21.0,
+          "unit": "INR lakhs",
+          "evidence_index": 2,
+          "grounded": true
+        },
+        {
+          "name": "q3",
+          "value": 19.5,
+          "unit": "INR lakhs",
+          "evidence_index": 3,
+          "grounded": true
+        },
+        {
+          "name": "q4",
+          "value": 24.0,
+          "unit": "INR lakhs",
+          "evidence_index": 4,
+          "grounded": true
+        }
+      ],
+      "result": 82.5,
+      "raw_result": 82.5,
+      "result_unit": "INR lakhs",
+      "result_display": "82.5 INR lakhs",
+      "unverified_operands": []
+    },
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [
+      "approximate_visual_reading"
+    ],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 10177.4,
+        "analyze": 0.1,
+        "retrieve": 12.3,
+        "assemble": 654.4,
+        "llm_answer": 9502.5,
+        "verify": 2.1,
+        "status": 0.1,
+        "map_evidence": 5.1
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7032,
+      "cached_tokens": 0,
+      "output_tokens": 850,
+      "thinking_tokens": 1338,
+      "cost_usd": 0.00758,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7032,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 850,
+          "thinking_tokens": 1338,
+          "cost_usd": 0.00758,
+          "billed_usd": 0.0,
+          "latency_ms": 9490.9,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

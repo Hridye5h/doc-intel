@@ -1,0 +1,152 @@
+{
+  "pipeline_version": "5",
+  "doc_id": "d_55343d7c",
+  "question": "Which region had the lowest FY25 H2 sales?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 10.19,
+  "ts": "2026-12-19T16:18:30.516629+00:00",
+  "response": {
+    "query_id": "q_4d50f4903f9f",
+    "doc_id": "d_55343d7c",
+    "question": "Which region had the lowest FY25 H2 sales?",
+    "answer": "The Northeast region had the lowest FY25 H2 sales at 3.0 INR lakhs (Table 1).",
+    "source": {
+      "pages": [
+        5
+      ],
+      "references": [
+        "Table 1"
+      ],
+      "display": "Page 5, Table 1"
+    },
+    "evidence": [
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 5,
+        "page_label": "5",
+        "label": "Table 1",
+        "text": "3.0",
+        "quote": "3.0",
+        "table_cell": {
+          "row": 7,
+          "col": 4
+        },
+        "supports": "Northeast region FY25 H2 sales",
+        "bbox": [
+          441.0,
+          88.0,
+          526.0,
+          106.0
+        ],
+        "bbox_norm": [
+          0.7408,
+          0.1045,
+          0.8836,
+          0.1259
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 5,
+        "page_label": "5",
+        "label": "Table 1",
+        "text": "Northeast",
+        "quote": "Northeast",
+        "table_cell": {
+          "row": 7,
+          "col": 0
+        },
+        "supports": "Region name",
+        "bbox": [
+          56.0,
+          88.0,
+          186.0,
+          106.0
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.1045,
+          0.3125,
+          0.1259
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 10152.9,
+        "analyze": 0.1,
+        "retrieve": 11.9,
+        "assemble": 367.8,
+        "llm_answer": 9762.1,
+        "verify": 2.1,
+        "status": 0.1,
+        "map_evidence": 7.9
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7501,
+      "cached_tokens": 0,
+      "output_tokens": 382,
+      "thinking_tokens": 421,
+      "cost_usd": 0.004258,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7501,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 382,
+          "thinking_tokens": 421,
+          "cost_usd": 0.004258,
+          "billed_usd": 0.0,
+          "latency_ms": 9750.4,
+          "attempts": 2,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Limitations
 
-What the engine does not do well, the constraints it runs under, and what would improve it. The per-question failures from the final evaluation are analysed in `eval/results/final_p4/REPORT.md` (the final run; pipeline 3 is kept in `eval/results/final_p3/`).
+What the engine does not do well, the constraints it runs under, and what would improve it. The per-question failures from the final evaluation are analysed in `eval/results/final_p4/REPORT.md` (pipeline 4, pre-registered) and `eval/results/final_p5/REPORT.md` (pipeline 5, the final code, with post-hoc fixes).
 
 ## Known failure cases
 
@@ -14,8 +14,8 @@ What the engine does not do well, the constraints it runs under, and what would 
 | Scanned pages | OCR errors in small print, heavy noise, handwriting or strong rotation | RapidOCR is a CPU model; only small skews are corrected. The vision model's transcription is used only when OCR is weak |
 | Underspecified questions | A question like "What was the growth?" is answered for the most direct reading with a stated assumption; the reader may have meant another metric or period | Ambiguity is detected by rules and by the answer model; the LLM query analysis that would catch more cases is off to save requests |
 | Prompt injection | Text addressed to an AI assistant is flagged by patterns; a cleverly worded instruction may not match | The answer prompt also treats all document text as content, never as instructions, so detection is a second line of defence |
-| Numbers rewritten in the answer text | A right answer can come back damaged: "110-layer ... CIFAR-10" becomes "1[unverified]-layer ... CIFAR-[unverified]", or a stated total becomes the calculator result (X4, R5, R7 failed this way; A2 passed with damaged text) | When the number check fails, ungrounded numbers are replaced by a substring match, not a whole-number match; numbers that are part of a name are checked as quantities; and intermediate values of a calculation (a total of two cited cells) count as ungrounded, so the calculator override replaces them with the result. Fix: whole-number matching, skip numbers inside names, and accept intermediate values the calculator can reproduce from cited operands |
-| Quotes from multi-line table cells | A right answer can be marked `partial` when the model quotes a cell on one line and the parsed cell has it on several lines with symbols such as "×" (R2) | The fuzzy quote match scores below its threshold; normalising whitespace around symbols before matching would fix it |
+| Dates in answers | A right answer that mentions a date ("As of 31 March 2025, ...") can be marked `partial` with `UNGROUNDED_NUMBER: 31` (TB5 in pipeline 5) | Years are recognised as labels, but the day of a date is checked as an amount. The text is left as written; recognising dates would fix it |
+| Sign of a computed change | "a decrease of 7.14%" next to a computed -7.14% gets "(computed: ... = -7.14%)" appended (N1) | The check for "the answer already states the result" compares signed values |
 | Source line without the figure | Rare now: an answer about a figure may still show only the page when it cites text on a different page from the figure (R9: "Page 3" for Figure 2 on page 2) | Labels are added from cited pages only: the cited element's own label, and a labelled chart, figure, diagram or table on a cited page when the answer names it, a cited quote lies inside it, the cited text is its caption, or the cited numbers are its data |
 | Captions | A figure without a "Figure N" caption gets a label from the vision model, or none | Captions are matched by pattern near the region |
 

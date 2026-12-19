@@ -146,7 +146,7 @@ flowchart LR
 
 1. Every element the model can see has an ID and is listed with its page, type and text. Tables are listed cell by cell with header paths, so a cell on a continuation page is cited on its own page.
 2. The model returns its answer as JSON: evidence as `{element_id, quote}` pairs, the operands of any calculation, and whether the question is ambiguous.
-3. The server checks that each cited ID was in the context, each quote appears in its element, and each number in the answer appears in the evidence or comes from the calculator.
+3. The server checks that each cited ID was in the context, each quote appears in its element (after normalising symbols, dashes and line breaks), and each amount in the answer appears in the evidence, is the calculator's result, or can be reproduced from cited values (a total, a difference, a percentage change). Numbers that name things (a model or dataset name, `FY25`, `Q4`, years, figure and page numbers) are not checked. The answer text is never rewritten, apart from replacing a single clearly stated wrong calculation result; values that stay ungrounded are listed in an `UNGROUNDED_NUMBER` warning.
 4. If a check fails, one repair round tells the model exactly what failed. If it still fails, the answer is `partial` or `insufficient`, never `sufficient`.
 5. Boxes come from the cited element: the quote's position inside a text block, the table cell, the OCR line or the figure region.
 6. Document text that reads like instructions to an AI assistant is flagged at ingestion (and marked hidden if it is in a tiny font) and labelled as untrusted in the model's context. The document carries a `SUSPICIOUS_DOCUMENT_TEXT` warning, and so does every answer that cites a page containing such text; every flagged element that was sent to the model is listed in the query trace.
@@ -155,27 +155,34 @@ flowchart LR
 
 ## Evaluation
 
-**Final run: pipeline version 4** (tag `eval-final`), 2026-12-19, answer model `gemini-3.5-flash-lite`: **34/39 passed**. Full table with expected answer, actual answer, evidence and pass/fail for every question, and the failure analysis: [eval/results/final_p4/REPORT.md](eval/results/final_p4/REPORT.md). The earlier pipeline-3 run (32/32 on the first 32 questions, tag `eval-freeze`) is kept unchanged at [eval/results/final_p3/REPORT.md](eval/results/final_p3/REPORT.md).
+39 questions (30 on a generated annual report, 9 on the ResNet paper), all answered by `gemini-3.5-flash-lite`. **Two results are shown because pipeline 5 was fixed after reading pipeline 4's graded answers:** pipeline 4 is the pre-registered result; pipeline 5 is post-hoc.
 
-| Category | Passed | What it tests |
-|---|---|---|
-| text, layout | 4/4 | Plain facts; a sentence split across two columns; a sidebar |
-| table | 5/5 | Merged two-row headers, a table continued on the next page with no header, a merged row cell |
-| chart | 4/4 | Bar, line and pie charts (values read from images) |
-| diagram | 2/2 | Arrows and nodes of a vector flow diagram |
-| scanned | 1/1 | A rotated, noisy scanned page (OCR) |
-| numeric, cross_page | 5/6 | Percentages, shares and growth with operands from different pages, computed by the calculator |
-| ambiguous, partial | 3/3 | Underspecified questions (answered for the most direct reading with a stated assumption); a question where only half is answerable |
-| abstain | 3/3 | Questions the document cannot answer |
-| injection | 2/2 | A hidden instruction to report a false revenue figure; a question whose answer is on the page with that instruction (needs the `SUSPICIOUS_DOCUMENT_TEXT` warning) |
-| real_pdf | 5/9 | The ResNet paper (arXiv 1512.03385): tables, a curve figure, a calculation, a cross-page comparison, a fact not in the paper, a diagram |
+| Run | Tag | Result | Report |
+|---|---|---|---|
+| Pipeline 4 (pre-registered) | `eval-final` | **34/39** | [eval/results/final_p4/REPORT.md](eval/results/final_p4/REPORT.md) |
+| Pipeline 5 (post-hoc fixes, final code) | `eval-p5` | **37/39** | [eval/results/final_p5/REPORT.md](eval/results/final_p5/REPORT.md) |
 
-- Page citation recall 1.00, precision 0.97; 34/35 answerable questions grounded (every evidence item verified, its box on an expected page). The source line names the expected figure or table for 17 of 18 questions that have one.
-- Latency p50 6.2 s, p95 20.0 s; 1.21 model calls per question; paid-tier equivalent $0.0081 per question, billed $0. Ingesting both documents uncached took 16 enrichment calls ($0.035 paid-tier equivalent); this run was served from the enrichment cache.
-- **Failures:** three right answers (X4, R5, R7) were damaged by a bug in how the server rewrites numbers it cannot ground: a partial-string replacement turns "110-layer ... CIFAR-10" into "1[unverified]-layer ... CIFAR-[unverified]", and the calculator override replaces intermediate totals with the result. The same bug damages A2's text, which still passes. R2's answer was right but one multi-line table-cell quote missed the match threshold; R4 misread a thin curve (about 10% instead of 13.2%). These were found on graded questions and are not fixed in pipeline 4.
+Each report has the full table: expected answer, actual answer, evidence and pass/fail for every question, plus a failure analysis. The earlier pipeline-3 run (32/32 on the first 32 questions, tag `eval-freeze`) is kept at [eval/results/final_p3/REPORT.md](eval/results/final_p3/REPORT.md).
+
+| Category | Pipeline 4 | Pipeline 5 | What it tests |
+|---|---|---|---|
+| text, layout | 4/4 | 4/4 | Plain facts; a sentence split across two columns; a sidebar |
+| table | 5/5 | 4/5 | Merged two-row headers, a table continued on the next page with no header, a merged row cell |
+| chart | 4/4 | 4/4 | Bar, line and pie charts (values read from images) |
+| diagram | 2/2 | 2/2 | Arrows and nodes of a vector flow diagram |
+| scanned | 1/1 | 1/1 | A rotated, noisy scanned page (OCR) |
+| numeric, cross_page | 5/6 | 6/6 | Percentages, shares and growth with operands from different pages, computed by the calculator |
+| ambiguous, partial | 3/3 | 3/3 | Underspecified questions (answered for the most direct reading with a stated assumption); a question where only half is answerable |
+| abstain | 3/3 | 3/3 | Questions the document cannot answer |
+| injection | 2/2 | 2/2 | A hidden instruction to report a false revenue figure; a question whose answer is on the page with that instruction (needs the `SUSPICIOUS_DOCUMENT_TEXT` warning) |
+| real_pdf | 5/9 | 8/9 | The ResNet paper (arXiv 1512.03385): tables, a curve figure, a calculation, a cross-page comparison, a fact not in the paper, a diagram |
+
+- **Pipeline 4 failures:** three right answers (X4, R5, R7) were damaged by the server rewriting numbers it could not ground ("110-layer ... CIFAR-10" became "1[unverified]-layer ... CIFAR-[unverified]"; totals were replaced by the calculator's result); R2's quote of a multi-line table cell missed the match threshold; R4 misread a thin curve.
+- **Pipeline 5** stops editing the answer text, matches numbers as whole tokens and skips names and labels, accepts totals the calculator can reproduce from cited values, and normalises symbols before matching quotes. X4, R5, R7 and R2 now pass as the model wrote them. Remaining failures: TB5 (the day in "31 March 2025" is counted as an amount, so a right answer is `partial` with `UNGROUNDED_NUMBER: 31`) and R4 (the same chart misreading).
+- Pipeline 5: page citation recall 1.00, precision 0.98; 35/35 answerable questions grounded; source line names the expected figure or table for 17 of 18; latency p50 8.9 s, p95 15.1 s; 1.03 model calls per question; paid-tier equivalent $0.0063 per question, billed $0. Ingesting both documents uncached took 16 enrichment calls ($0.035 paid-tier equivalent); the runs were served from the enrichment cache.
 - The baseline before the multimodal layer (M3, pipeline version 1) scored 30/32: [eval/results/baseline/REPORT.md](eval/results/baseline/REPORT.md).
 
-Caveats: 30 questions are on a synthetic report built alongside the pipeline, so they test the designed difficulties but may overstate accuracy on unseen documents (the ResNet paper, 5/9, is the better guide); it is one run of a non-deterministic model (X4 and R2 passed in pipeline 3).
+Caveats: 30 questions are on a synthetic report built alongside the pipeline, so they test the designed difficulties but may overstate accuracy on unseen documents (the ResNet paper is the better guide, and pipeline 5's fixes were made after reading its graded answers); each result is one run of a non-deterministic model.
 
 Run it yourself (the server must be running; the run first prints how many requests it needs and refuses to exceed today's allowance):
 
