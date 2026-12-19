@@ -1,0 +1,117 @@
+{
+  "pipeline_version": "5",
+  "doc_id": "d_55343d7c",
+  "question": "Approximately how many monthly active customers were there in April FY24?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 5.04,
+  "ts": "2026-12-19T16:15:59.296483+00:00",
+  "response": {
+    "query_id": "q_aec6263d9f43",
+    "doc_id": "d_55343d7c",
+    "question": "Approximately how many monthly active customers were there in April FY24?",
+    "answer": "In April FY24, there were 50,000 monthly active customers (Figure 1).",
+    "source": {
+      "pages": [
+        3
+      ],
+      "references": [
+        "Figure 1"
+      ],
+      "display": "Page 3, Figure 1"
+    },
+    "evidence": [
+      {
+        "evidence_type": "chart_value",
+        "element_id": "e_5534_003_007",
+        "page": 3,
+        "page_label": "3",
+        "label": "Figure 1",
+        "text": "April FY24 point on the line chart at 50 thousand customers",
+        "quote": "",
+        "table_cell": null,
+        "supports": "Number of monthly active customers in April FY24",
+        "bbox": [
+          75.13,
+          131.0,
+          520.15,
+          346.0
+        ],
+        "bbox_norm": [
+          0.1262,
+          0.1556,
+          0.8738,
+          0.411
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_image",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [
+      "approximate_visual_reading"
+    ],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 5004.2,
+        "analyze": 0.1,
+        "retrieve": 159.1,
+        "assemble": 1190.5,
+        "llm_answer": 3644.1,
+        "verify": 1.1,
+        "status": 0.0,
+        "map_evidence": 4.4
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7787,
+      "cached_tokens": 0,
+      "output_tokens": 275,
+      "thinking_tokens": 571,
+      "cost_usd": 0.004451,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7787,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 275,
+          "thinking_tokens": 571,
+          "cost_usd": 0.004451,
+          "billed_usd": 0.0,
+          "latency_ms": 3631.5,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

@@ -37,10 +37,30 @@ def _ev_dict(ev, verified: bool, notes: list[str]) -> dict:
     return d
 
 
-def _strip_ungrounded(answer: str, ungrounded: list[str]) -> str:
-    for raw in ungrounded:
-        answer = answer.replace(raw, "[unverified]")
-    return answer
+def _states_result(n: numbers.Num, calc: dict) -> bool:
+    d = n.decimals
+    return any(v is not None and abs(round(float(v), d) - n.value) <= 0.5 * 10 ** (-d) + 1e-9
+               for v in (calc.get("result"), calc.get("raw_result")))
+
+
+def _calc_override(answer: str, calc: dict, ungrounded: list[str]) -> tuple[str, str | None, list[str]]:
+    """Correct the model's arithmetic without rewriting its prose.
+
+    Replace a number only when it is clearly the stated result of the calculation: the single ungrounded amount of
+    the result's kind (a percentage for a % result), appearing once. Otherwise leave the text and append the result.
+    Returns (answer, warning or None, numbers still ungrounded).
+    """
+    stated = numbers.extract_amounts(answer)
+    if any(_states_result(n, calc) for n in stated):
+        return answer, None, ungrounded
+    want_pct = (calc.get("result_unit") or "").strip().lower() in ("%", "percent")
+    cands = [n for n in stated if n.raw in ungrounded and n.is_percent == want_pct]
+    if len(cands) == 1 and answer.count(cands[0].raw) == 1:
+        n = cands[0]
+        res = float(calc["result"])
+        digits = numbers.format_number(res, numbers.Num(raw=str(res), value=res, is_percent=False, scale=1).decimals)
+        return answer[:n.num_start] + digits + answer[n.num_end:], "calc_override", [u for u in ungrounded if u != n.raw]
+    return f"{answer} (computed: {calc['expression']} = {calc['result_display']})", "calc_appended", ungrounded
 
 
 def decide(ans: ModelAnswer | None, outcome, verification: dict, retr) -> dict:
@@ -57,32 +77,25 @@ def decide(ans: ModelAnswer | None, outcome, verification: dict, retr) -> dict:
     answer = ans.answer
     confidence = max(0.0, min(1.0, float(ans.confidence)))
 
-    # calculator override
+    # calculator override (the answer text is never otherwise edited)
     calc = outcome.calc_result
     if calc is not None and answer:
-        computed = calc["result"]
-        decimals = numbers.Num(raw=str(computed), value=computed, is_percent=False, scale=1).decimals
-        stated = numbers.extract_numbers(answer)
-        replaced = False
-        for n in stated:
-            if n.raw in outcome.ungrounded_numbers:
-                answer = answer.replace(n.raw, calc["result_display"].replace(" ", "") if n.is_percent else
-                                        numbers.format_number(computed, decimals), 1)
-                replaced = True
-        if replaced:
-            warnings.append("calc_override")
-            outcome.ungrounded_numbers = [u for u in outcome.ungrounded_numbers
-                                          if u not in [n.raw for n in stated]]
-        elif not any(abs(n.value - computed) <= 0.5 * 10 ** (-n.decimals) + 1e-9 for n in stated):
-            answer = f"{answer} (computed: {calc['expression']} = {calc['result_display']})"
-            warnings.append("calc_appended")
+        answer, w, outcome.ungrounded_numbers = _calc_override(answer, calc, list(outcome.ungrounded_numbers))
+        if w:
+            warnings.append(w)
         if calc.get("unverified_operands"):
             warnings.append("unverified_operands")
+        if (w == "calc_override" and not verification.get("passed") and not outcome.ungrounded_numbers
+                and set(outcome.failures) == {"numbers_grounded"}):
+            # the only failure was the model's arithmetic, now replaced by the calculator's result
+            verification["passed"] = True
+            verification["checks_failed"] = []
 
     if not verification.get("passed"):
         warnings.append("verification_failed")
         if outcome.ungrounded_numbers and answer:
-            answer = _strip_ungrounded(answer, outcome.ungrounded_numbers)
+            # left in the text as written; the reader is told which values could not be grounded
+            warnings.append("UNGROUNDED_NUMBER: " + ", ".join(dict.fromkeys(outcome.ungrounded_numbers)))
         if status == "sufficient":
             status = "partial" if verified_items else "insufficient"
         elif status == "partial" and not verified_items:

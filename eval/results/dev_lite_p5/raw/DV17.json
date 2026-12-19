@@ -1,0 +1,252 @@
+{
+  "pipeline_version": "5",
+  "doc_id": "d_55343d7c",
+  "question": "What were East region sales?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 6.95,
+  "ts": "2026-12-19T16:17:19.189195+00:00",
+  "response": {
+    "query_id": "q_1f46daf26a94",
+    "doc_id": "d_55343d7c",
+    "question": "What were East region sales?",
+    "answer": "Assuming FY25 full year sales, East region sales were 10.7 INR lakhs (Table 1); sales were 5.0 INR lakhs in FY24 H1, 5.3 INR lakhs in FY24 H2, 5.2 INR lakhs in FY25 H1, and 5.5 INR lakhs in FY25 H2.",
+    "source": {
+      "pages": [
+        4
+      ],
+      "references": [
+        "Table 1"
+      ],
+      "display": "Page 4, Table 1"
+    },
+    "evidence": [
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "5.2",
+        "quote": "5.2",
+        "table_cell": {
+          "row": 4,
+          "col": 3
+        },
+        "supports": "FY25 H1 sales for East region",
+        "bbox": [
+          356.0,
+          217.0,
+          441.0,
+          235.0
+        ],
+        "bbox_norm": [
+          0.598,
+          0.2578,
+          0.7408,
+          0.2791
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "5.5",
+        "quote": "5.5",
+        "table_cell": {
+          "row": 4,
+          "col": 4
+        },
+        "supports": "FY25 H2 sales for East region",
+        "bbox": [
+          441.0,
+          217.0,
+          526.0,
+          235.0
+        ],
+        "bbox_norm": [
+          0.7408,
+          0.2578,
+          0.8836,
+          0.2791
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "5.0",
+        "quote": "5.0",
+        "table_cell": {
+          "row": 4,
+          "col": 1
+        },
+        "supports": "FY24 H1 sales for East region",
+        "bbox": [
+          186.0,
+          217.0,
+          271.0,
+          235.0
+        ],
+        "bbox_norm": [
+          0.3125,
+          0.2578,
+          0.4552,
+          0.2791
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "5.3",
+        "quote": "5.3",
+        "table_cell": {
+          "row": 4,
+          "col": 2
+        },
+        "supports": "FY24 H2 sales for East region",
+        "bbox": [
+          271.0,
+          217.0,
+          356.0,
+          235.0
+        ],
+        "bbox_norm": [
+          0.4552,
+          0.2578,
+          0.598,
+          0.2791
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [
+      "FY25 full year sales",
+      "FY25 H2 sales",
+      "FY25 H1 sales",
+      "FY24 full year sales",
+      "FY24 H2 sales",
+      "FY24 H1 sales"
+    ],
+    "assumptions": [
+      "Assuming FY25 full year sales"
+    ],
+    "missing_information": null,
+    "calculation": {
+      "expression": "a + b",
+      "operands": [
+        {
+          "name": "a",
+          "value": 5.2,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        },
+        {
+          "name": "b",
+          "value": 5.5,
+          "unit": "INR lakhs",
+          "evidence_index": 1,
+          "grounded": true
+        }
+      ],
+      "result": 10.7,
+      "raw_result": 10.7,
+      "result_unit": "INR lakhs",
+      "result_display": "10.7 INR lakhs",
+      "unverified_operands": []
+    },
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 6911.9,
+        "analyze": 0.1,
+        "retrieve": 100.0,
+        "assemble": 1152.7,
+        "llm_answer": 5640.9,
+        "verify": 4.3,
+        "status": 0.2,
+        "map_evidence": 6.7
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7944,
+      "cached_tokens": 0,
+      "output_tokens": 873,
+      "thinking_tokens": 988,
+      "cost_usd": 0.007036,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7944,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 873,
+          "thinking_tokens": 988,
+          "cost_usd": 0.007036,
+          "billed_usd": 0.0,
+          "latency_ms": 5628.0,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

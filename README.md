@@ -40,6 +40,15 @@ The JSON response (abridged) carries the same answer with its evidence box on th
 
 Questions that need arithmetic return a `calculation` with the expression and the cited operands; questions the document cannot answer return `insufficient` and say what is missing.
 
+## Deliverables
+
+| Assignment section 05 | Where it is |
+|---|---|
+| Repository: working implementation and setup instructions | [`app/`](app/) (the service), [Quickstart](#quickstart) below, [`.env.example`](.env.example), [`Dockerfile`](Dockerfile) |
+| Architecture: diagram and a brief explanation of the design decisions | [docs/architecture.md](docs/architecture.md) (diagram and data flow), [Key trade-offs](#key-trade-offs) and [How grounding works](#how-grounding-works) below, [PLAN.md](PLAN.md) (full design and revision log) |
+| Evaluation: at least 20 diverse questions with expected and actual answers, evidence and pass/fail | 39 questions in [eval/questions.yaml](eval/questions.yaml); results in [eval/results/final_p4/REPORT.md](eval/results/final_p4/REPORT.md) (pre-registered) and [eval/results/final_p5/REPORT.md](eval/results/final_p5/REPORT.md) (post-hoc fixes); [Evaluation](#evaluation) below |
+| Limitations: known failure cases, constraints and possible improvements | [docs/limitations.md](docs/limitations.md), summarised in [Limitations](#limitations) below |
+
 Contents: [Quickstart](#quickstart) · [API](#api) · [Architecture](#architecture) · [Key trade-offs](#key-trade-offs) · [How grounding works](#how-grounding-works) · [Evaluation](#evaluation) · [Latency, failures and cost](#latency-failures-and-cost) · [Errors](#errors) · [Model provider](#model-provider) · [Limitations](#limitations) · [Configuration](#configuration)
 
 ## Quickstart
@@ -216,6 +225,8 @@ The engine needs one hosted vision-language model. It supports two providers, ch
 When a model's daily allowance is used up, queries fail fast with HTTP 429 `QUOTA_EXHAUSTED` and the reset time (midnight Pacific). Google counts failed attempts too, so retries are capped at 2 on models with 50 or fewer requests a day. `GET /health?deep=true` shows each model's `used_today`, `remaining_today` and `resets_at`, and your project's limits are at [aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit).
 
 To use Claude, set `LLM_PROVIDER=anthropic` in `.env`, then sign in with `ant auth login` or set `ANTHROPIC_API_KEY`.
+
+**Status of the Claude provider:** it is implemented and unit-tested with a fake client (structured output, refusals, truncation, retries, cost accounting), but it has **not been run against the live Claude API in this submission**: no Claude credentials were available. Every live result in this repository, the evaluation included, comes from Gemini.
 
 Answers are cached per (document, question, model, pipeline version) and page enrichments per page image, so repeating a question or re-uploading a document costs nothing.
 

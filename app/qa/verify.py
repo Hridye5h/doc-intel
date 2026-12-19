@@ -50,8 +50,18 @@ class Outcome:
         return {i.index for i in self.items if i.ok}
 
 
+_DASHES = dict.fromkeys(map(ord, "‐‑‒–—―−﹣－"), "-")
+_TIMES = dict.fromkeys(map(ord, "×✕✖⨯"), "x")
+_QUOTES = {ord("’"): "'", ord("‘"): "'", ord("“"): '"', ord("”"): '"'}
+
+
 def _norm(s: str) -> str:
-    return " ".join((s or "").replace("’", "'").replace("–", "-").replace("—", "-").split()).lower()
+    """Normalise text before fuzzy quote matching: × and x, Unicode dashes and minus signs, quotes, line breaks
+    and repeated whitespace; drop control and private-use characters (PDF bracket glyphs in table cells)."""
+    s = (s or "").translate(_DASHES).translate(_TIMES).translate(_QUOTES)
+    s = "".join(" " if ch in "\r\n\t\f\v\xa0" else ch for ch in s
+                if not (ord(ch) < 32 and ch not in "\r\n\t\f\v") and not 0xE000 <= ord(ch) <= 0xF8FF)
+    return " ".join(s.split()).lower()
 
 
 def _element_text(el: dict) -> str:
@@ -74,6 +84,7 @@ def _element_text(el: dict) -> str:
 def verify(ans: ModelAnswer, elements: dict[str, dict], doc_id: str) -> Outcome:
     out = Outcome(items=[])
     evidence_texts: list[str] = []
+    cited_values: list[float] = []   # numbers in verified quotes and visual details (for derived values)
     for i, ev in enumerate(ans.evidence):
         chk = ItemCheck(index=i, ok=True)
         el = elements.get(ev.element_id)
@@ -114,6 +125,8 @@ def verify(ans: ModelAnswer, elements: dict[str, dict], doc_id: str) -> Outcome:
         out.items.append(chk)
         if chk.ok:
             evidence_texts.append(" ".join([ev.quote or "", ev.visual_detail or ""]))
+            cited_values.extend(n.value for n in numbers.extract_numbers(
+                " ".join([ev.quote or "", ev.visual_detail or ""]), skip_refs=False))
             if not ev.quote.strip():
                 evidence_texts.append(full)  # visual reads are checked against extracted data if present
 
@@ -125,17 +138,20 @@ def verify(ans: ModelAnswer, elements: dict[str, dict], doc_id: str) -> Outcome:
             out.calc_result = res
             allowed_numbers.append(str(res["result"]))
             allowed_numbers.append(res["result_display"])
+            cited_values.extend(op["value"] for op in res.get("operands", []) if op.get("grounded"))
             for note in res.get("unverified_operands", []):
                 out.fail("calc_operand", note)
         except CalcError as exc:
             out.fail("calculation", str(exc))
 
-    # every number in the answer must be grounded
+    # every amount in the answer must be grounded: in cited evidence, the calculator's result, or reproducible
+    # from cited values (a total the model added up). Names and labels (Class-10, 12-month, FY25) are not amounts.
     if ans.answer and ans.evidence_status != "insufficient":
         corpus = "\n".join(allowed_numbers)
-        for num in numbers.extract_numbers(ans.answer):
-            if not numbers.number_in_text(num, corpus, calc=out.calc_result):
-                out.ungrounded_numbers.append(num.raw)
+        for num in numbers.extract_amounts(ans.answer):
+            if numbers.number_in_text(num, corpus, calc=out.calc_result) or numbers.derivable(num, cited_values):
+                continue
+            out.ungrounded_numbers.append(num.raw)
         if out.ungrounded_numbers:
             out.fail("numbers_grounded", f"numbers not found in evidence or calculation: {', '.join(out.ungrounded_numbers)}")
 

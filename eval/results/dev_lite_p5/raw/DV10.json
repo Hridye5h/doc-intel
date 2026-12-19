@@ -1,0 +1,117 @@
+{
+  "pipeline_version": "5",
+  "doc_id": "d_55343d7c",
+  "question": "Which quarter of FY25 had the lowest revenue?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 7.44,
+  "ts": "2026-12-19T16:16:06.734096+00:00",
+  "response": {
+    "query_id": "q_0fd80cb013a2",
+    "doc_id": "d_55343d7c",
+    "question": "Which quarter of FY25 had the lowest revenue?",
+    "answer": "Q1 of FY25 had the lowest revenue at INR 18 lakhs, as shown in Figure 3.",
+    "source": {
+      "pages": [
+        7
+      ],
+      "references": [
+        "Figure 3"
+      ],
+      "display": "Page 7, Figure 3"
+    },
+    "evidence": [
+      {
+        "evidence_type": "chart_value",
+        "element_id": "e_5534_007_006",
+        "page": 7,
+        "page_label": "7",
+        "label": "Figure 3",
+        "text": "Q1 bar showing 18 INR lakhs, which is the lowest among all quarters in Figure 3",
+        "quote": "",
+        "table_cell": null,
+        "supports": "Q1 had the lowest revenue of INR 18 lakhs in FY25",
+        "bbox": [
+          77.33,
+          131.0,
+          517.94,
+          401.0
+        ],
+        "bbox_norm": [
+          0.1299,
+          0.1556,
+          0.8701,
+          0.4763
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_image",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [
+      "approximate_visual_reading"
+    ],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 7399.7,
+        "analyze": 0.1,
+        "retrieve": 158.4,
+        "assemble": 2051.7,
+        "llm_answer": 5174.3,
+        "verify": 1.3,
+        "status": 0.1,
+        "map_evidence": 8.2
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7453,
+      "cached_tokens": 0,
+      "output_tokens": 311,
+      "thinking_tokens": 638,
+      "cost_usd": 0.004608,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7453,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 311,
+          "thinking_tokens": 638,
+          "cost_usd": 0.004608,
+          "billed_usd": 0.0,
+          "latency_ms": 5151.5,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

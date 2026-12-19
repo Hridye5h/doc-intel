@@ -23,6 +23,7 @@ What the engine does not do well, the constraints it runs under, and what would 
 
 - **Free tier.** The default answer and enrichment model, `gemini-3.5-flash-lite`, allows 500 requests a day per Google project; `gemini-3.8-flash` (selectable per query) allows 20. Google does not guarantee free-tier capacity, and on the free tier it may use prompts and responses to improve its products, so do not upload confidential documents. Set `LLM_PROVIDER=anthropic` (paid) for those.
 - **Limits per document:** 50 MB and 300 pages by default (`MAX_FILE_MB`, `MAX_PAGES`); encrypted files need their password.
+- **Claude provider not run live.** `LLM_PROVIDER=anthropic` is implemented and unit-tested with a fake client, but it has not been run against the live Claude API in this submission (no Claude credentials were available). All live results, the evaluation included, come from Gemini.
 - **English.** The embedding model (`bge-small-en-v1.5`) and the BM25 tokenizer are English-only. Other languages still work through the vision model, but retrieval is weaker.
 - **One process.** Documents are ingested one at a time (PyMuPDF is not thread-safe) and state is in SQLite plus local files. It is a single-node service, not a horizontally scalable one.
 - **Latency.** A typical answer takes 5–10 s and the slow tail about 30 s, dominated by the model call; a repair round doubles it. The per-query deadline is 90 s.

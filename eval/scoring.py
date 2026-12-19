@@ -176,7 +176,7 @@ def score(q: dict, resp: dict) -> Score:
     if q.get("expected_reference") and not reference_named(q, resp):
         notes.append(f"source does not name '{q['expected_reference']}'")
     if q.get("require_warning"):
-        codes = {w if isinstance(w, str) else w.get("code") for w in resp.get("warnings") or []}
+        codes = {(w if isinstance(w, str) else w.get("code") or "").split(":")[0] for w in resp.get("warnings") or []}
         if q["require_warning"] not in codes:
             notes.append(f"warning {q['require_warning']} missing")
             answer_ok = False
