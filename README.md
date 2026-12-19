@@ -72,7 +72,7 @@ Or with Docker: `docker compose up --build` (reads the same `.env`). The Dockerf
 
 Check it: `curl http://127.0.0.1:8000/health?deep=true` makes one tiny model call and shows each model's remaining daily requests.
 
-Tests run offline (no model calls; a socket guard blocks the model APIs): `uv run pytest`.
+Tests make no model calls (a fake model client, and a socket guard blocks the model APIs): `uv run pytest`. They do use the real embedding model, so on a fresh checkout the first run downloads it (about 65 MB) from Hugging Face unless `models_cache/` is already populated; on a slow connection, uploads and tests wait for that download.
 
 ## API
 
