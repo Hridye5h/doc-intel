@@ -1,0 +1,117 @@
+{
+  "pipeline_version": "4",
+  "doc_id": "d_1e0651b6",
+  "question": "In Figure 6 (left), approximately what test error does the 56-layer plain network reach at the end of training on CIFAR-10?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 7.04,
+  "ts": "2026-12-19T15:51:33.503649+00:00",
+  "response": {
+    "query_id": "q_4d5ac2839025",
+    "doc_id": "d_1e0651b6",
+    "question": "In Figure 6 (left), approximately what test error does the 56-layer plain network reach at the end of training on CIFAR-10?",
+    "answer": "In Figure 6 (left), the 56-layer plain network reaches a test error of approximately 10% at the end of training on CIFAR-10 (Figure 6).",
+    "source": {
+      "pages": [
+        8
+      ],
+      "references": [
+        "Figure 6"
+      ],
+      "display": "Page 8, Figure 6"
+    },
+    "evidence": [
+      {
+        "evidence_type": "chart_value",
+        "element_id": "e_1e06_008_054",
+        "page": 8,
+        "page_label": "8",
+        "label": "Figure 6",
+        "text": "In Figure 6 (left), the bold red line for plain-56 ends around the 10% mark on the y-axis at iter = 6.",
+        "quote": "",
+        "table_cell": null,
+        "supports": "the test error of the 56-layer plain network at the end of training",
+        "bbox": [
+          99.61,
+          72.04,
+          495.63,
+          173.4
+        ],
+        "bbox_norm": [
+          0.1628,
+          0.091,
+          0.8099,
+          0.2189
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_drawing",
+        "page_size_pt": [
+          612.0,
+          792.0
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 0.9,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [
+      "approximate_visual_reading"
+    ],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 7009.5,
+        "analyze": 0.1,
+        "retrieve": 17.2,
+        "assemble": 969.8,
+        "llm_answer": 6016.1,
+        "verify": 1.1,
+        "status": 0.0,
+        "map_evidence": 4.2
+      },
+      "llm_call_count": 1,
+      "input_tokens": 16190,
+      "cached_tokens": 0,
+      "output_tokens": 338,
+      "thinking_tokens": 938,
+      "cost_usd": 0.008047,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 16190,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 338,
+          "thinking_tokens": 938,
+          "cost_usd": 0.008047,
+          "billed_usd": 0.0,
+          "latency_ms": 6005.1,
+          "attempts": 1,
+          "image_input_tokens": 4408,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

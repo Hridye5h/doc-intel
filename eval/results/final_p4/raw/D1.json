@@ -1,0 +1,146 @@
+{
+  "pipeline_version": "4",
+  "doc_id": "d_55343d7c",
+  "question": "Which component sends feedback to Plant A?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 5.43,
+  "ts": "2026-12-19T15:48:41.292468+00:00",
+  "response": {
+    "query_id": "q_79f602562147",
+    "doc_id": "d_55343d7c",
+    "question": "Which component sends feedback to Plant A?",
+    "answer": "The QC Lab (quality-control laboratory) sends feedback to Plant A (Figure 4, page 8).",
+    "source": {
+      "pages": [
+        8
+      ],
+      "references": [
+        "Figure 4"
+      ],
+      "display": "Page 8, Figure 4"
+    },
+    "evidence": [
+      {
+        "evidence_type": "diagram_relation",
+        "element_id": "e_5534_008_013",
+        "page": 8,
+        "page_label": "8",
+        "label": "Figure 4",
+        "text": "QC Lab connected to Plant A with an arrow labelled feedback",
+        "quote": "",
+        "table_cell": null,
+        "supports": "The QC Lab sends feedback to Plant A.",
+        "bbox": [
+          57.0,
+          127.89,
+          528.0,
+          561.89
+        ],
+        "bbox_norm": [
+          0.0958,
+          0.1519,
+          0.887,
+          0.6674
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_drawing",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_008_003",
+        "page": 8,
+        "page_label": "8",
+        "label": null,
+        "text": "Every new batch from Plant A is checked by the quality-control laboratory before release.",
+        "quote": "Every new batch from Plant A is checked by the quality-control laboratory before release.",
+        "table_cell": null,
+        "supports": "Confirms the quality-control laboratory checks Plant A.",
+        "bbox": [
+          56.0,
+          99.21,
+          317.45,
+          113.64
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.1178,
+          0.5333,
+          0.135
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 5397.0,
+        "analyze": 0.1,
+        "retrieve": 13.4,
+        "assemble": 548.0,
+        "llm_answer": 4829.9,
+        "verify": 0.2,
+        "status": 0.0,
+        "map_evidence": 4.6
+      },
+      "llm_call_count": 1,
+      "input_tokens": 11725,
+      "cached_tokens": 0,
+      "output_tokens": 362,
+      "thinking_tokens": 641,
+      "cost_usd": 0.006025,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 11725,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 362,
+          "thinking_tokens": 641,
+          "cost_usd": 0.006025,
+          "billed_usd": 0.0,
+          "latency_ms": 4821.4,
+          "attempts": 1,
+          "image_input_tokens": 8736,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

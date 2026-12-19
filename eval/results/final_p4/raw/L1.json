@@ -1,0 +1,144 @@
+{
+  "pipeline_version": "4",
+  "doc_id": "d_55343d7c",
+  "question": "What reason is given for the dip in Q3 revenue?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 3.28,
+  "ts": "2026-12-19T15:47:20.931872+00:00",
+  "response": {
+    "query_id": "q_dd3d3d316a7b",
+    "doc_id": "d_55343d7c",
+    "question": "What reason is given for the dip in Q3 revenue?",
+    "answer": "The dip in Q3 revenue was caused by a monsoon-related shutdown at Plant B that halted production for three weeks.",
+    "source": {
+      "pages": [
+        2
+      ],
+      "references": [],
+      "display": "Page 2"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_002_003",
+        "page": 2,
+        "page_label": "2",
+        "label": null,
+        "text": "Revenue dipped in Q3 because of a",
+        "quote": "Revenue dipped in Q3 because of a",
+        "table_cell": null,
+        "supports": "Reason for Q3 revenue dip part 1",
+        "bbox": [
+          56.0,
+          229.71,
+          284.78,
+          244.14
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.2729,
+          0.4784,
+          0.29
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_002_005",
+        "page": 2,
+        "page_label": "2",
+        "label": null,
+        "text": "monsoon-related shutdown at Plant B that halted production for three weeks.",
+        "quote": "monsoon-related shutdown at Plant B that halted production for three weeks.",
+        "table_cell": null,
+        "supports": "Reason for Q3 revenue dip part 2",
+        "bbox": [
+          308.64,
+          84.71,
+          535.68,
+          99.14
+        ],
+        "bbox_norm": [
+          0.5185,
+          0.1006,
+          0.8999,
+          0.1178
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 3264.6,
+        "analyze": 0.1,
+        "retrieve": 11.4,
+        "assemble": 580.3,
+        "llm_answer": 2669.7,
+        "verify": 0.3,
+        "status": 0.1,
+        "map_evidence": 2.1
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7650,
+      "cached_tokens": 0,
+      "output_tokens": 366,
+      "thinking_tokens": 226,
+      "cost_usd": 0.003775,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7650,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 366,
+          "thinking_tokens": 226,
+          "cost_usd": 0.003775,
+          "billed_usd": 0.0,
+          "latency_ms": 2661.1,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

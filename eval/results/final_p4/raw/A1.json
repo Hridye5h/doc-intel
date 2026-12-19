@@ -1,0 +1,248 @@
+{
+  "pipeline_version": "4",
+  "doc_id": "d_55343d7c",
+  "question": "What were North region sales?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 6.2,
+  "ts": "2026-12-19T15:49:45.120259+00:00",
+  "response": {
+    "query_id": "q_34691e6a257c",
+    "doc_id": "d_55343d7c",
+    "question": "What were North region sales?",
+    "answer": "Assuming FY25, North region sales were 9.6 INR lakhs in H1 and 10.4 INR lakhs in H2, totaling 20.0 INR lakhs for the full year (Table 1); in FY24, they were 8.9 INR lakhs in H1 and 9.5 INR lakhs in H2.",
+    "source": {
+      "pages": [
+        4
+      ],
+      "references": [
+        "Table 1"
+      ],
+      "display": "Page 4, Table 1"
+    },
+    "evidence": [
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "9.6",
+        "quote": "9.6",
+        "table_cell": {
+          "row": 2,
+          "col": 3
+        },
+        "supports": "FY25 H1 sales for North region",
+        "bbox": [
+          356.0,
+          181.0,
+          441.0,
+          199.0
+        ],
+        "bbox_norm": [
+          0.598,
+          0.215,
+          0.7408,
+          0.2364
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "10.4",
+        "quote": "10.4",
+        "table_cell": {
+          "row": 2,
+          "col": 4
+        },
+        "supports": "FY25 H2 sales for North region",
+        "bbox": [
+          441.0,
+          181.0,
+          526.0,
+          199.0
+        ],
+        "bbox_norm": [
+          0.7408,
+          0.215,
+          0.8836,
+          0.2364
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "8.9",
+        "quote": "8.9",
+        "table_cell": {
+          "row": 2,
+          "col": 1
+        },
+        "supports": "FY24 H1 sales for North region",
+        "bbox": [
+          186.0,
+          181.0,
+          271.0,
+          199.0
+        ],
+        "bbox_norm": [
+          0.3125,
+          0.215,
+          0.4552,
+          0.2364
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "9.5",
+        "quote": "9.5",
+        "table_cell": {
+          "row": 2,
+          "col": 2
+        },
+        "supports": "FY24 H2 sales for North region",
+        "bbox": [
+          271.0,
+          181.0,
+          356.0,
+          199.0
+        ],
+        "bbox_norm": [
+          0.4552,
+          0.215,
+          0.598,
+          0.2364
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [
+      "FY25 sales (H1 and H2)",
+      "FY24 sales (H1 and H2)"
+    ],
+    "assumptions": [
+      "Assuming FY25 sales (9.6 INR lakhs in H1 and 10.4 INR lakhs in H2)"
+    ],
+    "missing_information": null,
+    "calculation": {
+      "expression": "h1 + h2",
+      "operands": [
+        {
+          "name": "h1",
+          "value": 9.6,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        },
+        {
+          "name": "h2",
+          "value": 10.4,
+          "unit": "INR lakhs",
+          "evidence_index": 1,
+          "grounded": true
+        }
+      ],
+      "result": 20.0,
+      "raw_result": 20.0,
+      "result_unit": "INR lakhs",
+      "result_display": "20.0 INR lakhs",
+      "unverified_operands": []
+    },
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 6173.9,
+        "analyze": 0.1,
+        "retrieve": 10.4,
+        "assemble": 393.3,
+        "llm_answer": 5761.3,
+        "verify": 2.3,
+        "status": 0.2,
+        "map_evidence": 5.6
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7483,
+      "cached_tokens": 0,
+      "output_tokens": 852,
+      "thinking_tokens": 1216,
+      "cost_usd": 0.007415,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7483,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 852,
+          "thinking_tokens": 1216,
+          "cost_usd": 0.007415,
+          "billed_usd": 0.0,
+          "latency_ms": 5750.4,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

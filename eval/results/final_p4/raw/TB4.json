@@ -1,0 +1,340 @@
+{
+  "pipeline_version": "4",
+  "doc_id": "d_55343d7c",
+  "question": "What were total FY25 H1 sales across all regions?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 7.76,
+  "ts": "2026-12-19T15:47:46.742701+00:00",
+  "response": {
+    "query_id": "q_48f726ebe269",
+    "doc_id": "d_55343d7c",
+    "question": "What were total FY25 H1 sales across all regions?",
+    "answer": "Total FY25 H1 sales across all regions were INR 39.0 lakhs (Table 1).",
+    "source": {
+      "pages": [
+        4,
+        5
+      ],
+      "references": [
+        "Table 1"
+      ],
+      "display": "Page 4, Page 5, Table 1"
+    },
+    "evidence": [
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "9.6",
+        "quote": "9.6",
+        "table_cell": {
+          "row": 2,
+          "col": 3
+        },
+        "supports": "North region FY25 H1 sales",
+        "bbox": [
+          356.0,
+          181.0,
+          441.0,
+          199.0
+        ],
+        "bbox_norm": [
+          0.598,
+          0.215,
+          0.7408,
+          0.2364
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "8.4",
+        "quote": "8.4",
+        "table_cell": {
+          "row": 3,
+          "col": 3
+        },
+        "supports": "South region FY25 H1 sales",
+        "bbox": [
+          356.0,
+          199.0,
+          441.0,
+          217.0
+        ],
+        "bbox_norm": [
+          0.598,
+          0.2364,
+          0.7408,
+          0.2578
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "5.2",
+        "quote": "5.2",
+        "table_cell": {
+          "row": 4,
+          "col": 3
+        },
+        "supports": "East region FY25 H1 sales",
+        "bbox": [
+          356.0,
+          217.0,
+          441.0,
+          235.0
+        ],
+        "bbox_norm": [
+          0.598,
+          0.2578,
+          0.7408,
+          0.2791
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "8.8",
+        "quote": "8.8",
+        "table_cell": {
+          "row": 5,
+          "col": 3
+        },
+        "supports": "West region FY25 H1 sales",
+        "bbox": [
+          356.0,
+          235.0,
+          441.0,
+          253.0
+        ],
+        "bbox_norm": [
+          0.598,
+          0.2791,
+          0.7408,
+          0.3005
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 5,
+        "page_label": "5",
+        "label": "Table 1",
+        "text": "4.5",
+        "quote": "4.5",
+        "table_cell": {
+          "row": 6,
+          "col": 3
+        },
+        "supports": "Central region FY25 H1 sales",
+        "bbox": [
+          356.0,
+          70.0,
+          441.0,
+          88.0
+        ],
+        "bbox_norm": [
+          0.598,
+          0.0831,
+          0.7408,
+          0.1045
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 5,
+        "page_label": "5",
+        "label": "Table 1",
+        "text": "2.5",
+        "quote": "2.5",
+        "table_cell": {
+          "row": 7,
+          "col": 3
+        },
+        "supports": "Northeast region FY25 H1 sales",
+        "bbox": [
+          356.0,
+          88.0,
+          441.0,
+          106.0
+        ],
+        "bbox_norm": [
+          0.598,
+          0.1045,
+          0.7408,
+          0.1259
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": {
+      "expression": "north + south + east + west + central + northeast",
+      "operands": [
+        {
+          "name": "north",
+          "value": 9.6,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        },
+        {
+          "name": "south",
+          "value": 8.4,
+          "unit": "INR lakhs",
+          "evidence_index": 1,
+          "grounded": true
+        },
+        {
+          "name": "east",
+          "value": 5.2,
+          "unit": "INR lakhs",
+          "evidence_index": 2,
+          "grounded": true
+        },
+        {
+          "name": "west",
+          "value": 8.8,
+          "unit": "INR lakhs",
+          "evidence_index": 3,
+          "grounded": true
+        },
+        {
+          "name": "central",
+          "value": 4.5,
+          "unit": "INR lakhs",
+          "evidence_index": 4,
+          "grounded": true
+        },
+        {
+          "name": "northeast",
+          "value": 2.5,
+          "unit": "INR lakhs",
+          "evidence_index": 5,
+          "grounded": true
+        }
+      ],
+      "result": 39.0,
+      "raw_result": 39.0,
+      "result_unit": "INR lakhs",
+      "result_display": "39.0 INR lakhs",
+      "unverified_operands": []
+    },
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 7740.6,
+        "analyze": 0.1,
+        "retrieve": 17.2,
+        "assemble": 991.3,
+        "llm_answer": 6726.7,
+        "verify": 1.6,
+        "status": 0.1,
+        "map_evidence": 3.0
+      },
+      "llm_call_count": 1,
+      "input_tokens": 10629,
+      "cached_tokens": 0,
+      "output_tokens": 1140,
+      "thinking_tokens": 1175,
+      "cost_usd": 0.008976,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 10629,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1140,
+          "thinking_tokens": 1175,
+          "cost_usd": 0.008976,
+          "billed_usd": 0.0,
+          "latency_ms": 6720.3,
+          "attempts": 1,
+          "image_input_tokens": 6552,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

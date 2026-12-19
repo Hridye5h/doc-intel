@@ -1,0 +1,79 @@
+{
+  "pipeline_version": "4",
+  "doc_id": "d_1e0651b6",
+  "question": "How long did it take to train the 152-layer ResNet on ImageNet?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 13.88,
+  "ts": "2026-12-19T15:52:31.556835+00:00",
+  "response": {
+    "query_id": "q_b693cb01ed6e",
+    "doc_id": "d_1e0651b6",
+    "question": "How long did it take to train the 152-layer ResNet on ImageNet?",
+    "answer": "The provided pages do not state how long it took to train the 152-layer ResNet on ImageNet.",
+    "source": {
+      "pages": [],
+      "references": [],
+      "display": null
+    },
+    "evidence": [],
+    "evidence_status": "insufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": "The document does not provide the training duration or number of iterations/epochs for the 152-layer ResNet on ImageNet in the provided pages.",
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 13852.1,
+        "analyze": 0.2,
+        "retrieve": 18.1,
+        "assemble": 1113.6,
+        "llm_answer": 12714.2,
+        "verify": 0.0,
+        "status": 0.0,
+        "map_evidence": 4.9
+      },
+      "llm_call_count": 1,
+      "input_tokens": 15463,
+      "cached_tokens": 0,
+      "output_tokens": 213,
+      "thinking_tokens": 1258,
+      "cost_usd": 0.008316,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 15463,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 213,
+          "thinking_tokens": 1258,
+          "cost_usd": 0.008316,
+          "billed_usd": 0.0,
+          "latency_ms": 12703.3,
+          "attempts": 2,
+          "image_input_tokens": 4408,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

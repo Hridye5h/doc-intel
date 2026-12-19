@@ -1,0 +1,115 @@
+{
+  "pipeline_version": "4",
+  "doc_id": "d_1e0651b6",
+  "question": "In Figure 1, which plain network has the higher training error on CIFAR-10?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 15.28,
+  "ts": "2026-12-19T15:51:26.461791+00:00",
+  "response": {
+    "query_id": "q_5b9bea9d7405",
+    "doc_id": "d_1e0651b6",
+    "question": "In Figure 1, which plain network has the higher training error on CIFAR-10?",
+    "answer": "The 56-layer plain network has the higher training error on CIFAR-10 (Figure 1).",
+    "source": {
+      "pages": [
+        1
+      ],
+      "references": [
+        "Figure 1"
+      ],
+      "display": "Page 1, Figure 1"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_1e06_001_025",
+        "page": 1,
+        "page_label": "1",
+        "label": null,
+        "text": "Figure 1. Training error (left) and test error (right) on CIFAR-10 with 20-layer and 56-layer “plain” networks. The deeper network has higher training error, and thus test error.",
+        "quote": "Figure 1. Training error (left) and test error (right) on CIFAR-10 with 20-layer and 56-layer “plain” networks. The deeper network has higher training error, and thus test error.",
+        "table_cell": null,
+        "supports": "The 56-layer plain network has the higher training error on CIFAR-10.",
+        "bbox": [
+          308.86,
+          304.89,
+          545.11,
+          324.81
+        ],
+        "bbox_norm": [
+          0.5047,
+          0.385,
+          0.8907,
+          0.4101
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          612.0,
+          792.0
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 15256.1,
+        "analyze": 0.1,
+        "retrieve": 13.0,
+        "assemble": 1016.5,
+        "llm_answer": 14219.3,
+        "verify": 0.6,
+        "status": 0.1,
+        "map_evidence": 5.9
+      },
+      "llm_call_count": 1,
+      "input_tokens": 1957,
+      "cached_tokens": 14231,
+      "output_tokens": 322,
+      "thinking_tokens": 1036,
+      "cost_usd": 0.004409,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 1957,
+          "cached_tokens": 14231,
+          "cache_write_tokens": 0,
+          "output_tokens": 322,
+          "thinking_tokens": 1036,
+          "cost_usd": 0.004409,
+          "billed_usd": 0.0,
+          "latency_ms": 14208.2,
+          "attempts": 2,
+          "image_input_tokens": 4408,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

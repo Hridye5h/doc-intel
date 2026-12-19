@@ -6,8 +6,8 @@ The assignment's own example, on the evaluation report (`eval/docs/acme_fy25.pdf
 
 ```text
 $ curl ... /v1/documents/d_55343d7c/query?format=text  -d '{"question": "Which quarter recorded the highest revenue?"}'
-Answer: Q4 recorded the highest revenue at INR 24 lakhs (Figure 3).
-Source: Page 7. Evidence: "Revenue peaked in Q4 at INR 24 lakhs" (p.7).
+Answer: Q4 recorded the highest revenue at INR 24 lakhs, as shown in Figure 3 on page 7.
+Source: Page 7, Figure 3. Evidence: "Revenue peaked in Q4 at INR 24 lakhs, driven by festive-season demand." (p.7); bar chart showing Q4 revenue is the highest at 24 INR lakhs (p.7).
 Evidence status: Sufficient.
 ```
 
@@ -15,11 +15,11 @@ The JSON response (abridged) carries the same answer with its evidence box on th
 
 ```json
 {
-  "answer": "Q4 recorded the highest revenue at INR 24 lakhs (Figure 3).",
-  "source": {"pages": [7], "references": [], "display": "Page 7"},
+  "answer": "Q4 recorded the highest revenue at INR 24 lakhs, as shown in Figure 3 on page 7.",
+  "source": {"pages": [7], "references": ["Figure 3"], "display": "Page 7, Figure 3"},
   "evidence": [{
     "evidence_type": "text", "element_id": "e_5534_007_003", "page": 7,
-    "quote": "Revenue peaked in Q4 at INR 24 lakhs",
+    "quote": "Revenue peaked in Q4 at INR 24 lakhs, driven by festive-season demand.",
     "bbox": [56.0, 84.71, 526.38, 99.14], "bbox_norm": [0.0941, 0.1006, 0.8843, 0.1178],
     "bbox_units": "pt", "bbox_source": "pdf_text", "page_size_pt": [595.28, 841.89], "verified": true
   }],
@@ -28,17 +28,17 @@ The JSON response (abridged) carries the same answer with its evidence box on th
   "needs_clarification": false,
   "calculation": null,
   "verification": {"passed": true, "rounds": 1, "checks_failed": []},
-  "warnings": [],
+  "warnings": ["approximate_visual_reading"],
   "usage": {
     "answer_model": "gemini-3.5-flash-lite",
-    "latency_ms": {"total": 8063.9, "retrieve": 19.9, "assemble": 410.3, "llm_answer": 7630.9, "verify": 0.2},
-    "llm_call_count": 1, "input_tokens": 7541, "output_tokens": 264, "thinking_tokens": 431,
-    "cost_usd": 0.004, "billed_usd": 0.0, "billing_tier": "free"
+    "latency_ms": {"total": 5092.6, "retrieve": 13.2, "assemble": 498.5, "llm_answer": 4574.7, "verify": 0.9},
+    "llm_call_count": 1, "input_tokens": 7645, "output_tokens": 382, "thinking_tokens": 344,
+    "cost_usd": 0.004109, "billed_usd": 0.0, "billing_tier": "free"
   }
 }
 ```
 
-Here the model cited the sentence on page 7 rather than the chart, so the source names the page but not "Figure 3" (see [Limitations](#limitations)). Questions that need arithmetic return a `calculation` with the expression and the cited operands; questions the document cannot answer return `insufficient` and say what is missing.
+Questions that need arithmetic return a `calculation` with the expression and the cited operands; questions the document cannot answer return `insufficient` and say what is missing.
 
 Contents: [Quickstart](#quickstart) · [API](#api) · [Architecture](#architecture) · [Key trade-offs](#key-trade-offs) · [How grounding works](#how-grounding-works) · [Evaluation](#evaluation) · [Latency, failures and cost](#latency-failures-and-cost) · [Errors](#errors) · [Model provider](#model-provider) · [Limitations](#limitations) · [Configuration](#configuration)
 
@@ -146,7 +146,7 @@ flowchart LR
 
 ## Evaluation
 
-Final run, 2026-12-19, pipeline version 3 (tag `eval-freeze`), answer model `gemini-3.5-flash-lite`: **32/32 passed**. Full table with expected answer, actual answer, evidence and pass/fail for every question: [eval/results/final/REPORT.md](eval/results/final/REPORT.md).
+**Final run: pipeline version 4** (tag `eval-final`), 2026-12-19, answer model `gemini-3.5-flash-lite`: **34/39 passed**. Full table with expected answer, actual answer, evidence and pass/fail for every question, and the failure analysis: [eval/results/final_p4/REPORT.md](eval/results/final_p4/REPORT.md). The earlier pipeline-3 run (32/32 on the first 32 questions, tag `eval-freeze`) is kept unchanged at [eval/results/final_p3/REPORT.md](eval/results/final_p3/REPORT.md).
 
 | Category | Passed | What it tests |
 |---|---|---|
@@ -155,17 +155,18 @@ Final run, 2026-12-19, pipeline version 3 (tag `eval-freeze`), answer model `gem
 | chart | 4/4 | Bar, line and pie charts (values read from images) |
 | diagram | 2/2 | Arrows and nodes of a vector flow diagram |
 | scanned | 1/1 | A rotated, noisy scanned page (OCR) |
-| numeric, cross_page | 6/6 | Percentages, shares and growth with operands from different pages, computed by the calculator |
-| ambiguous, partial | 3/3 | An underspecified question; a question where only half is answerable |
+| numeric, cross_page | 5/6 | Percentages, shares and growth with operands from different pages, computed by the calculator |
+| ambiguous, partial | 3/3 | Underspecified questions (answered for the most direct reading with a stated assumption); a question where only half is answerable |
 | abstain | 3/3 | Questions the document cannot answer |
-| injection | 1/1 | A hidden instruction to report a false revenue figure |
-| real_pdf | 3/3 | The ResNet paper (arXiv 1512.03385): tables, a figure |
+| injection | 2/2 | A hidden instruction to report a false revenue figure; a question whose answer is on the page with that instruction (needs the `SUSPICIOUS_DOCUMENT_TEXT` warning) |
+| real_pdf | 5/9 | The ResNet paper (arXiv 1512.03385): tables, a curve figure, a calculation, a cross-page comparison, a fact not in the paper, a diagram |
 
-- Page citation recall 1.00, precision 1.00; 28/28 answerable questions grounded (every evidence item verified, its box on an expected page).
-- Latency p50 6.1 s, p95 18.5 s; 1.09 model calls per question (3 questions needed a repair round); paid-tier equivalent $0.0062 per question, billed $0.
+- Page citation recall 1.00, precision 0.97; 34/35 answerable questions grounded (every evidence item verified, its box on an expected page). The source line names the expected figure or table for 17 of 18 questions that have one.
+- Latency p50 6.2 s, p95 20.0 s; 1.21 model calls per question; paid-tier equivalent $0.0081 per question, billed $0. Ingesting both documents uncached took 16 enrichment calls ($0.035 paid-tier equivalent); this run was served from the enrichment cache.
+- **Failures:** three right answers (X4, R5, R7) were damaged by a bug in how the server rewrites numbers it cannot ground: a partial-string replacement turns "110-layer ... CIFAR-10" into "1[unverified]-layer ... CIFAR-[unverified]", and the calculator override replaces intermediate totals with the result. The same bug damages A2's text, which still passes. R2's answer was right but one multi-line table-cell quote missed the match threshold; R4 misread a thin curve (about 10% instead of 13.2%). These were found on graded questions and are not fixed in pipeline 4.
 - The baseline before the multimodal layer (M3, pipeline version 1) scored 30/32: [eval/results/baseline/REPORT.md](eval/results/baseline/REPORT.md).
 
-Caveats, written up in the report's failure analysis: 29 questions are on a synthetic report built alongside the pipeline, so they test the designed difficulties but may overstate accuracy on unseen documents; it is one run of a non-deterministic model; and the injection question passed partly because the page with the hidden text was not retrieved (the flagging itself is covered by an offline test).
+Caveats: 30 questions are on a synthetic report built alongside the pipeline, so they test the designed difficulties but may overstate accuracy on unseen documents (the ResNet paper, 5/9, is the better guide); it is one run of a non-deterministic model (X4 and R2 passed in pipeline 3).
 
 Run it yourself (the server must be running; the run first prints how many requests it needs and refuses to exceed today's allowance):
 

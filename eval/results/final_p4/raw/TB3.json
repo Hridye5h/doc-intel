@@ -1,0 +1,118 @@
+{
+  "pipeline_version": "4",
+  "doc_id": "d_55343d7c",
+  "question": "Which region had the lowest FY25 H2 sales?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 3.65,
+  "ts": "2026-12-19T15:47:38.974237+00:00",
+  "response": {
+    "query_id": "q_9e13dac7637d",
+    "doc_id": "d_55343d7c",
+    "question": "Which region had the lowest FY25 H2 sales?",
+    "answer": "The Northeast region had the lowest FY25 H2 sales with 3.0 INR lakhs (Table 1).",
+    "source": {
+      "pages": [
+        5
+      ],
+      "references": [
+        "Table 1"
+      ],
+      "display": "Page 5, Table 1"
+    },
+    "evidence": [
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 5,
+        "page_label": "5",
+        "label": "Table 1",
+        "text": "3.0",
+        "quote": "3.0",
+        "table_cell": {
+          "row": 7,
+          "col": 4
+        },
+        "supports": "Northeast FY25 H2 sales value of 3.0",
+        "bbox": [
+          441.0,
+          88.0,
+          526.0,
+          106.0
+        ],
+        "bbox_norm": [
+          0.7408,
+          0.1045,
+          0.8836,
+          0.1259
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 3633.6,
+        "analyze": 0.1,
+        "retrieve": 9.7,
+        "assemble": 394.5,
+        "llm_answer": 3226.1,
+        "verify": 0.1,
+        "status": 0.0,
+        "map_evidence": 2.7
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7477,
+      "cached_tokens": 0,
+      "output_tokens": 330,
+      "thinking_tokens": 473,
+      "cost_usd": 0.004251,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7477,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 330,
+          "thinking_tokens": 473,
+          "cost_usd": 0.004251,
+          "billed_usd": 0.0,
+          "latency_ms": 3218.7,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}
