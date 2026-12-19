@@ -66,7 +66,7 @@ class Settings(BaseSettings):
     fault_inject: str | None = None  # e.g. "timeout" (tests only)
     pricing_file: Path = PROJECT_ROOT / "config" / "pricing.yaml"
     prompts_dir: Path = PROJECT_ROOT / "config" / "prompts"
-    pipeline_version: str = "3"
+    pipeline_version: str = "4"
     llm_provider: str = "gemini"  # gemini | anthropic
     quota_timezone: str = "America/Los_Angeles"  # Gemini daily quotas reset at midnight Pacific
     gemini_api_key: SecretStr | None = None  # read from .env; never logged or printed
@@ -82,7 +82,7 @@ class Settings(BaseSettings):
 
 
 PROVIDER_DEFAULTS = {
-    "gemini": {"answer_model": "gemini-3.8-flash", "enrich_model": "gemini-3.5-flash-lite", "escalation_model": ""},
+    "gemini": {"answer_model": "gemini-3.5-flash-lite", "enrich_model": "gemini-3.5-flash-lite", "escalation_model": ""},
     "anthropic": {"answer_model": "claude-sonnet-5-5", "enrich_model": "claude-haiku-5-5",
                   "escalation_model": "claude-opus-5-5"},
 }

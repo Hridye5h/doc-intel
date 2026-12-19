@@ -210,7 +210,7 @@ def test_daily_quota_fails_fast(fresh_limits):
         LLM(provider=prov).structured(model=model, purpose="t", system="s", content=[text_part("q")],
                                       output_format=QueryAnalysis, max_tokens=100, effort="low")
     assert prov.calls == 0 and ei.value.details["resets_at"]
-    assert LLM(provider=prov).quota()[0]["remaining_today"] == 0
+    assert {q["model"]: q for q in ratelimit.quota_report([model])}[model]["remaining_today"] == 0
 
 
 def test_server_daily_quota_marks_counter(fresh_limits):

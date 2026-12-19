@@ -101,3 +101,24 @@ def test_reingest_uses_enrichment_cache(acme, client):
     r = client.post("/v1/documents?wait=true", files={"file": ("acme.pdf", pdf, "application/pdf")})
     assert r.status_code in (200, 201), r.text
     assert len(fake.calls) == n                        # every enriched page came from the cache
+    enr = client.get(f"/v1/documents/{r.json()['doc_id']}").json()["processing"]["llm"]["enrichment"]
+    assert enr["pages_enriched"] == 8 and enr["served_from_cache"] == 8
+    unc = enr["uncached_equivalent"]                   # what the first, uncached ingestion cost
+    assert unc["calls"] == 8 and unc["cost_usd"] == pytest.approx(8 * 0.004) and unc["pages_without_origin"] == 0
+
+
+def test_backfill_matches_cache_entries_to_logged_calls():
+    import time as _t
+
+    from app.storage.db import connect
+
+    now = _t.time()
+    with connect() as c:
+        c.execute("INSERT INTO llm_calls(owner_type, owner_id, model, purpose, input_tokens, output_tokens, cost_usd, "
+                  "created_at) VALUES ('job','j_old','m','enrich',900,100,0.0021,?)", (now - 2,))
+        c.execute("INSERT INTO enrichment_cache(cache_key, data_json, created_at) VALUES ('k_old', '{\"page_summary\": \"x\"}', ?)",
+                  (now,))
+    assert repo.backfill_enrichment_origins() >= 1
+    origin = repo.get_enrichment_cache("k_old")["_origin"]
+    assert origin["cost_usd"] == 0.0021 and origin["source"].startswith("llm_calls history")
+    assert repo.backfill_enrichment_origins() == 0     # idempotent

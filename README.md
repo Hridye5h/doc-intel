@@ -140,7 +140,9 @@ flowchart LR
 3. The server checks that each cited ID was in the context, each quote appears in its element, and each number in the answer appears in the evidence or comes from the calculator.
 4. If a check fails, one repair round tells the model exactly what failed. If it still fails, the answer is `partial` or `insufficient`, never `sufficient`.
 5. Boxes come from the cited element: the quote's position inside a text block, the table cell, the OCR line or the figure region.
-6. Document text that reads like instructions to an AI assistant is flagged at ingestion (and marked hidden if it is in a tiny font), labelled as untrusted in the model's context, and reported as a `PROMPT_INJECTION_SUSPECTED` warning.
+6. Document text that reads like instructions to an AI assistant is flagged at ingestion (and marked hidden if it is in a tiny font) and labelled as untrusted in the model's context. The document carries a `SUSPICIOUS_DOCUMENT_TEXT` warning, and so does every answer that cites a page containing such text; every flagged element that was sent to the model is listed in the query trace.
+7. The source line names the chart, figure or table behind an answer ("Page 7, Figure 3") when the model cites it, and also when the answer names it, a cited quote lies inside it, the cited text is its caption, or the cited numbers are its data.
+8. An underspecified question ("What was the growth?") is answered for its most direct reading (the headline metric over the latest full period) with the assumption stated ("Assuming FY25 total revenue: ..."), or with at least two labelled readings, the most direct first. Without a stated assumption the status is `partial`, never `sufficient`.
 
 ## Evaluation
 
@@ -196,7 +198,7 @@ Errors are JSON: `{"error": {"code", "message", "details"}}`, with a `request_id
 | 429 | `RATE_LIMITED` (with `Retry-After`), `QUOTA_EXHAUSTED` (with the reset time) | Model limits |
 | 502–504 | `MODEL_REFUSED`, `MODEL_TRUNCATED`, `MODEL_INVALID_OUTPUT` (502), `MODEL_UNAVAILABLE`, `MODEL_AUTH_ERROR` (503), `MODEL_TIMEOUT` (504) | Model provider problems |
 
-A document with problems that do not stop it from being used is `ready_with_warnings`, with codes such as `OCR_LOW_CONFIDENCE`, `NO_EXTRACTABLE_CONTENT`, `PAGE_PROCESSING_FAILED`, `ENRICHMENT_SKIPPED_QUOTA` or `PROMPT_INJECTION_SUSPECTED`.
+A document with problems that do not stop it from being used is `ready_with_warnings`, with codes such as `OCR_LOW_CONFIDENCE`, `NO_EXTRACTABLE_CONTENT`, `PAGE_PROCESSING_FAILED`, `ENRICHMENT_SKIPPED_QUOTA` or `SUSPICIOUS_DOCUMENT_TEXT`.
 
 ## Model provider
 
@@ -204,7 +206,7 @@ The engine needs one hosted vision-language model. It supports two providers, ch
 
 | | **Gemini API free tier** (default, `LLM_PROVIDER=gemini`) | **Claude API** (`LLM_PROVIDER=anthropic`) |
 |---|---|---|
-| Models | answer `gemini-3.5-flash-lite` (set in `.env.example`; the code default is `gemini-3.8-flash`), page enrichment `gemini-3.5-flash-lite` | answer `claude-sonnet-5-5`, enrichment `claude-haiku-5-5`, escalation `claude-opus-5-5` |
+| Models | answer and page enrichment `gemini-3.5-flash-lite` (the code default; `gemini-3.8-flash` can be chosen per query or with `ANSWER_MODEL`) | answer `claude-sonnet-5-5`, enrichment `claude-haiku-5-5`, escalation `claude-opus-5-5` |
 | Cost | **$0**. Responses still report `cost_usd`, what the calls would cost on Gemini's paid tier, with `billed_usd: 0` | Paid: roughly $0.05 per question, ~$0.001 per page |
 | Limits | Free-tier quotas per Google project: 500 requests a day on `gemini-3.5-flash-lite` (20 on `gemini-3.8-flash`), 15 a minute. Google does not guarantee capacity | Your account's rate limits; no daily cap |
 | Data use | On the free tier Google may use prompts and responses to improve its products, and human reviewers may read them. **Don't upload confidential documents on the free tier** | Not used for training by default |
@@ -212,7 +214,7 @@ The engine needs one hosted vision-language model. It supports two providers, ch
 
 When a model's daily allowance is used up, queries fail fast with HTTP 429 `QUOTA_EXHAUSTED` and the reset time (midnight Pacific). Google counts failed attempts too, so retries are capped at 2 on models with 50 or fewer requests a day. `GET /health?deep=true` shows each model's `used_today`, `remaining_today` and `resets_at`, and your project's limits are at [aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit).
 
-To use Claude, set `LLM_PROVIDER=anthropic` and an empty `ANSWER_MODEL` in `.env`, then sign in with `ant auth login` or set `ANTHROPIC_API_KEY`.
+To use Claude, set `LLM_PROVIDER=anthropic` in `.env`, then sign in with `ant auth login` or set `ANTHROPIC_API_KEY`.
 
 Answers are cached per (document, question, model, pipeline version) and page enrichments per page image, so repeating a question or re-uploading a document costs nothing.
 

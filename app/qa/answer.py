@@ -20,6 +20,8 @@ from app.qa.evidence import map_evidence
 from app.retrieval import search
 from app.storage import repo
 
+from app.qa.references import source_references
+
 log = structlog.get_logger()
 VISUAL_TYPES = {"chart", "diagram", "image", "table", "scanned"}
 
@@ -124,10 +126,10 @@ def answer_question(doc_id: str, question: str, options: dict | None = None) -> 
             with rec.stage("assemble"):
                 ctx = ctx_mod.build_context(doc, pages, question, hints + (f"\n<verifier_feedback>\n{feedback}\n</verifier_feedback>" if feedback else ""),
                                             ranked_elements, visual_pages)
-            flagged = sorted(eid for eid, el in ctx.elements.items()
+            flagged = sorted((eid, el.get("page")) for eid, el in ctx.elements.items()
                              if "possible_prompt_injection" in (el.get("flags") or []))
-            if flagged:
-                trace["flagged_elements"] = flagged
+            if flagged:  # every flagged element that was in the context, for the trace
+                trace["flagged_elements"] = [{"element_id": eid, "page": pg} for eid, pg in flagged]
             try:
                 with rec.stage("llm_answer"):
                     model_answer = get_llm().structured(
@@ -224,9 +226,12 @@ def _hints(analysis: dict) -> str:
     if analysis.get("needs_calculation"):
         parts.append("This question needs a calculation: fill `calculation`.")
     if analysis.get("possibly_ambiguous"):
-        parts.append("The question does not say which metric or period it means. If the document supports more "
-                     "than one reading with different answers, set `ambiguity`: list the interpretations, and either "
-                     "answer each one briefly (labelled) or ask a short clarifying question.")
+        parts.append("The question does not say which metric or period it means. Follow the Ambiguity rules: "
+                     "answer the most direct reading with a stated assumption, or give labelled interpretations "
+                     "starting with the most direct one.")
+    elif analysis.get("period_unspecified"):
+        parts.append("The question names no period. If the document reports this for more than one period, "
+                     "follow the Ambiguity rules (usually: assume the latest full period and say so).")
     return "<hints>" + " ".join(parts) + "</hints>"
 
 
@@ -239,10 +244,9 @@ def _analyze(doc: dict, question: str, calls: CallLog) -> dict:
 def _finish(doc, query_id, question, key, result, evidence, verification, retr, rec, calls, trace, t0, options) -> dict:
     total_ms = round((time.perf_counter() - t0) * 1000, 1)
     pages = sorted({e["page"] for e in evidence if e.get("page")}) or result.get("source_pages", [])
-    refs = []
-    for e in evidence:
-        if e.get("label") and e["label"] not in refs:
-            refs.append(e["label"])
+    refs, added = source_references(doc["doc_id"], evidence, result.get("answer"))
+    if added:
+        trace["references_added"] = added
     display = ", ".join(f"Page {p}" for p in pages)
     if refs:
         display += ", " + ", ".join(refs)
@@ -262,11 +266,8 @@ def _finish(doc, query_id, question, key, result, evidence, verification, retr, 
         "missing_information": result.get("missing_information"),
         "calculation": result.get("calculation"),
         "verification": verification or {"passed": False, "rounds": 0, "checks_failed": [], "escalated": False},
-        "warnings": result.get("warnings", []) + ([{"code": "PROMPT_INJECTION_SUSPECTED",
-                                                    "message": "The pages used contain text that reads like "
-                                                               "instructions to an AI assistant; it was ignored.",
-                                                    "element_ids": trace["flagged_elements"]}]
-                                                  if trace.get("flagged_elements") else []),
+        "warnings": _warnings(result.get("warnings", []),
+                              any(f["page"] in pages for f in trace.get("flagged_elements") or [])),
         "cache": "miss",
         "usage": {
             "answer_model": trace.get("answer_model"),
@@ -286,6 +287,16 @@ def _finish(doc, query_id, question, key, result, evidence, verification, retr, 
     repo.insert_query(query_id, doc["doc_id"], question, key, resp["evidence_status"], resp, trace, total_ms, calls.cost_usd)
     log.info("query_done", query_id=query_id, status=resp["evidence_status"], ms=total_ms, cost=calls.cost_usd)
     return resp
+
+
+def _warnings(found: list[str], flagged_on_cited_page: bool) -> list[str]:
+    """Warning codes for the response. SUSPICIOUS_DOCUMENT_TEXT when a page the answer cites contains text that reads
+    like instructions to an AI assistant. (Every flagged element that was sent, cited page or not, is in the trace as
+    `flagged_elements`; warning on all of them would mark most answers on a document with one such line.)"""
+    out = list(dict.fromkeys(found))
+    if flagged_on_cited_page and "SUSPICIOUS_DOCUMENT_TEXT" not in out:
+        out.append("SUSPICIOUS_DOCUMENT_TEXT")
+    return out
 
 
 def format_text(resp: dict) -> str:

@@ -190,6 +190,9 @@ def test_answer_model_override_is_allow_listed_and_cached_per_model(client, doc_
                             json={"question": q, "options": {"answer_model": "gemini-3.5-flash-lite"}}).json()
         assert again["cache"] == "hit"
         default = client.post(f"/v1/documents/{doc_id}/query", json={"question": q}).json()
-        assert default["cache"] == "miss" and default["usage"]["answer_model"] == "gemini-3.8-flash"
+        assert default["cache"] == "hit" and default["usage"]["answer_model"] == "gemini-3.5-flash-lite"  # the default
+        flash = client.post(f"/v1/documents/{doc_id}/query",
+                            json={"question": q, "options": {"answer_model": "gemini-3.8-flash"}}).json()
+        assert flash["cache"] == "miss" and flash["usage"]["answer_model"] == "gemini-3.8-flash"
     finally:
         set_llm(None)

@@ -23,11 +23,15 @@ async def lifespan(app: FastAPI):
     configure_logging(settings.log_level)
     db.init_db()
     recovered = recover_interrupted_jobs()
+    from app.storage import repo
+
+    backfilled = repo.backfill_enrichment_origins()
     worker = IngestWorker(concurrency=1, max_queued=settings.max_queued_jobs)  # PyMuPDF is not thread-safe
     worker.start()
     app.state.worker = worker
     app.state.embedder_loaded = False
-    log.info("startup", version=__version__, data_dir=str(settings.data_dir), recovered_jobs=recovered)
+    log.info("startup", version=__version__, data_dir=str(settings.data_dir), recovered_jobs=recovered,
+             enrichment_origins_backfilled=backfilled)
     yield
     worker.stop()
     log.info("shutdown")

@@ -31,6 +31,11 @@ _CALC_WORDS = set("""difference differ change growth grow increase decrease decl
 average mean share proportion margin times compare comparison more less higher lower combined""".split())
 
 
+_QUANTITY = re.compile(r"\b(?:what|which)\s+(?:was|were|is|are)\b.*\b(?:sales|revenue|profit|income|cost|costs|"
+                       r"expenses?|margin|growth|amount|value|share|customers|employees|headcount|price)\b|"
+                       r"\bhow\s+(?:much|many)\b", re.I)
+
+
 def content_terms(question: str) -> list[str]:
     question = _PERIOD.sub(" ", question)
     words = re.findall(r"[A-Za-z][A-Za-z\-']+|\d[\d.,]*", question.lower())
@@ -76,12 +81,16 @@ def regex_analysis(question: str) -> dict:
     if calc:
         types.append("numeric")
     periods = list(dict.fromkeys(m.group(0) for m in _PERIOD.finditer(question)))
-    subs = [question] + (sub_queries(question, periods) if calc else [])
+    period_unspecified = bool(_QUANTITY.search(question)) and not periods
     # underspecified: a calculation cue with (almost) nothing saying what or when, e.g. "What was the growth?"
     ambiguous = calc and not periods and len(content_terms(question)) <= 1
+    subs = [question] + (sub_queries(question, periods) if calc else [])
+    if ambiguous:
+        # nothing says what changed: make sure the headline metric (the most direct reading) is retrieved too
+        subs += ["total revenue for the full year", "total revenue compared with the previous year"]
     return {"question_types": types or ["text"], "sub_queries": subs, "needs_calculation": calc,
             "expected_answer_type": "number" if calc else "text", "entities": [], "periods": periods,
-            "possibly_ambiguous": ambiguous, "source": "regex"}
+            "possibly_ambiguous": ambiguous, "period_unspecified": period_unspecified, "source": "regex"}
 
 
 def analyze(doc: dict, question: str, calls: CallLog | None = None) -> dict:

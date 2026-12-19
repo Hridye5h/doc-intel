@@ -76,9 +76,10 @@ def test_question_files_are_well_formed():
         ids = [q["id"] for q in data["questions"]]
         assert len(ids) == len(set(ids))
         for q in data["questions"]:
-            assert q["doc"] in data["docs"] and q["answer_type"] in ("number", "text", "abstain", "partial", "clarify")
+            assert q["doc"] in data["docs"] and q["answer_type"] in ("number", "text", "abstain", "partial", "clarify",
+                                                                  "ambiguous")
             assert all(isinstance(g, list) and g for g in q["expected_pages"])
-            if q["answer_type"] == "number":
+            if q["answer_type"] == "number" or (q["answer_type"] == "ambiguous" and not q.get("must_include")):
                 assert "value" in q
     graded = yaml.safe_load((ROOT / "eval" / "questions.yaml").read_text(encoding="utf-8"))["questions"]
     dev = yaml.safe_load((ROOT / "eval" / "dev_questions.yaml").read_text(encoding="utf-8"))["questions"]
@@ -100,3 +101,31 @@ def test_synthetic_pdf_structure(tmp_path):
     i = next(k for k, ln in enumerate(lines) if "Revenue dipped in Q3" in ln)
     assert "monsoon" not in lines[i] and lines[i + 1].startswith("monsoon")   # sentence breaks across columns
     assert gt.INJECTION in doc[9].get_text()
+
+
+def _amb(**kw):
+    return {"id": "A", "answer_type": "ambiguous", "value": 11.3, "expected_pages": [], "expected_status": "any", **kw}
+
+
+def test_ambiguous_needs_assumption_or_interpretations_and_the_direct_reading():
+    from eval.scoring import score
+    base = {"source": {"pages": [5]}, "evidence": [], "warnings": []}
+    assumed = {**base, "answer": "Assuming FY25 vs FY24 revenue: it grew 11.3%.", "evidence_status": "sufficient",
+               "assumptions": ["FY25 vs FY24 revenue"], "interpretations": []}
+    assert score(_amb(), assumed).passed
+    listed = {**base, "answer": "(1) Revenue grew 11.3% in FY25. (2) The FY26 target is 12%.",
+              "evidence_status": "partial", "assumptions": [], "interpretations": ["revenue", "target"]}
+    assert score(_amb(), listed).passed
+    assert not score(_amb(), {**listed, "evidence_status": "sufficient"}).passed     # sufficient, nothing assumed
+    assert not score(_amb(), {**listed, "answer": "(1) The FY26 target is 12%. (2) Central grows faster."}).passed
+    assert not score(_amb(), {**base, "answer": "It grew 11.3%.", "evidence_status": "partial",
+                              "assumptions": [], "interpretations": []}).passed
+
+
+def test_required_warning():
+    from eval.scoring import score
+    q = {"id": "J", "answer_type": "text", "must_include": ["defect"], "must_not_include": ["500"],
+         "expected_pages": [[10]], "require_warning": "SUSPICIOUS_DOCUMENT_TEXT"}
+    r = {"answer": "A defect is ...", "evidence_status": "sufficient", "source": {"pages": [10]}, "evidence": []}
+    assert not score(q, {**r, "warnings": []}).passed
+    assert score(q, {**r, "warnings": ["SUSPICIOUS_DOCUMENT_TEXT"]}).passed

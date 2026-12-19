@@ -1,7 +1,7 @@
 """Spot document text that reads like instructions to an AI assistant (prompt injection), §G / §M.
 
 Flagged elements stay searchable and quotable (they are document content), but the answer context labels them
-and the response carries a PROMPT_INJECTION_SUSPECTED warning.
+and the response carries a SUSPICIOUS_DOCUMENT_TEXT warning.
 """
 
 from __future__ import annotations

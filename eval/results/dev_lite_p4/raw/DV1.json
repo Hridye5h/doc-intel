@@ -1,0 +1,130 @@
+{
+  "pipeline_version": "4",
+  "doc_id": "d_55343d7c",
+  "question": "How many people did the company employ at year end?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 15.98,
+  "ts": "2026-12-19T15:39:43.313291+00:00",
+  "response": {
+    "query_id": "q_29961fa28ced",
+    "doc_id": "d_55343d7c",
+    "question": "How many people did the company employ at year end?",
+    "answer": "The company employed 1,240 people at the end of the financial year (Executive summary).",
+    "source": {
+      "pages": [
+        1
+      ],
+      "references": [],
+      "display": "Page 1"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_001_004",
+        "page": 1,
+        "page_label": "1",
+        "label": null,
+        "text": "At the end of the financial year it employed 1,240 people across two plants, a central warehouse and a quality-control laboratory.",
+        "quote": "At the end of the financial year it employed 1,240 people across two plants, a central warehouse and a quality-control laboratory.",
+        "table_cell": null,
+        "supports": "Total headcount at year end",
+        "bbox": [
+          56.0,
+          327.21,
+          271.93,
+          356.14
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.3887,
+          0.4568,
+          0.423
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 2,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 15943.9,
+        "analyze": 10.5,
+        "retrieve": 210.3,
+        "assemble": 1974.3,
+        "llm_answer": 13731.3,
+        "verify": 7.1,
+        "status": 0.0,
+        "map_evidence": 1.6
+      },
+      "llm_call_count": 2,
+      "input_tokens": 15263,
+      "cached_tokens": 0,
+      "output_tokens": 576,
+      "thinking_tokens": 782,
+      "cost_usd": 0.007974,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7592,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 297,
+          "thinking_tokens": 257,
+          "cost_usd": 0.003663,
+          "billed_usd": 0.0,
+          "latency_ms": 7969.6,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer_retry",
+          "provider": "gemini",
+          "input_tokens": 7671,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 279,
+          "thinking_tokens": 525,
+          "cost_usd": 0.004311,
+          "billed_usd": 0.0,
+          "latency_ms": 5751.6,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

@@ -136,7 +136,7 @@ async def get_document(doc_id: str):
             if job and job.get("started_at") and doc.get("ready_at") else None,
             "stages_ms": repo.stage_totals("job", job["job_id"]) if job else {},
             "failures": repo.stage_failures("job", job["job_id"]) if job else [],
-            "llm": _llm_summary(job),
+            "llm": {**_llm_summary(job), **({"enrichment": stats["enrichment"]} if stats.get("enrichment") else {})},
         },
         "created_at": _iso(doc["created_at"]),
         "ready_at": _iso(doc.get("ready_at")),

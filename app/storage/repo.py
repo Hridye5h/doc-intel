@@ -307,6 +307,40 @@ def get_enrichment_cache(key: str) -> dict | None:
     return json.loads(row[0]) if row else None
 
 
+def backfill_enrichment_origins(window_s: float = 300.0) -> int:
+    """Give cache entries written before origins were recorded the enrichment call logged just before them.
+
+    Each entry is written right after its call is logged, so the latest unused `enrich` call in the preceding window
+    is the one that produced it. Returns how many entries were filled.
+    """
+    with connect() as c:
+        rows = c.execute("SELECT cache_key, data_json, created_at FROM enrichment_cache ORDER BY created_at").fetchall()
+        todo = [(k, json.loads(d), t) for k, d, t in rows if "_origin" not in json.loads(d)]
+        if not todo:
+            return 0
+        calls = c.execute("SELECT id, model, input_tokens, output_tokens, thinking_tokens, cost_usd, created_at "
+                          "FROM llm_calls WHERE purpose='enrich' AND (error IS NULL OR error='') ORDER BY created_at"
+                          ).fetchall()
+        used: set[int] = set()
+        filled = 0
+        for key, data, t in todo:
+            best = None
+            for row in calls:
+                if row[0] in used or row[6] > t + 1.0 or row[6] < t - window_s:
+                    continue
+                if best is None or row[6] > best[6]:
+                    best = row
+            if best is None:
+                continue
+            used.add(best[0])
+            data["_origin"] = {"model": best[1], "input_tokens": best[2], "output_tokens": best[3],
+                               "thinking_tokens": best[4], "cost_usd": best[5], "calls": 1,
+                               "source": "llm_calls history (matched by time)"}
+            c.execute("UPDATE enrichment_cache SET data_json=? WHERE cache_key=?", (_j(data), key))
+            filled += 1
+    return filled
+
+
 def put_enrichment_cache(key: str, data: dict) -> None:
     with connect() as c:
         c.execute("INSERT OR REPLACE INTO enrichment_cache(cache_key, data_json, created_at) VALUES (?,?,?)",

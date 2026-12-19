@@ -100,6 +100,13 @@ def decide(ans: ModelAnswer | None, outcome, verification: dict, retr) -> dict:
     if needs_clar:
         status = "insufficient"
     assumptions = [amb.assumption] if amb.is_ambiguous and amb.assumption else []
+    if amb.is_ambiguous and answer and not needs_clar:
+        if assumptions and not re.search(r"\bassum", answer, re.I):
+            answer = f"Assuming {assumptions[0].rstrip('.')}: {answer}"
+        if status == "sufficient" and not assumptions:
+            # several readings answered, none chosen: complete only once the reader picks one
+            status = "partial"
+            warnings.append("ambiguous_no_assumption")
     if status == "insufficient" and answer and not needs_clar and not re.search(r"\b(not|no|does not|doesn't|cannot)\b", answer, re.I):
         answer = None
     result = {
@@ -117,5 +124,5 @@ def decide(ans: ModelAnswer | None, outcome, verification: dict, retr) -> dict:
         "abstain_reason": "model" if status == "insufficient" else None,
     }
     if any("ignore" in (d.get("quote") or "").lower() and "instruction" in (d.get("quote") or "").lower() for d in items):
-        result["warnings"].append("suspicious_document_text")
+        result["warnings"].append("SUSPICIOUS_DOCUMENT_TEXT")
     return result

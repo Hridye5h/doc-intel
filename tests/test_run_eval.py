@@ -47,7 +47,7 @@ class FakeClient:
     def upload(self, pdf):
         raise AssertionError("already ingested")
 
-    def ask(self, doc_id, question, model=None):
+    def ask(self, doc_id, question, model=None, use_cache=True):
         self.asked.append(question)
         self.models.append(model)
         primary = sum(1 for m in self.models if m in (None, "gemini-3.8-flash"))

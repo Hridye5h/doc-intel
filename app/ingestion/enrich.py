@@ -72,7 +72,10 @@ def _content(pw, png: bytes, want_transcription: bool) -> list[dict]:
     ]
 
 
-def _enrich_one(pw, doc_id: str, calls: CallLog) -> tuple[str, dict | None, str | None]:
+ORIGIN_FIELDS = ("model", "input_tokens", "output_tokens", "thinking_tokens", "cost_usd")
+
+
+def _enrich_one(pw, doc_id: str, job_id: str) -> tuple[str, dict | None, str | None]:
     s = get_settings()
     png_path = files.page_png(doc_id, pw.page)
     png, _, _ = render.image_for_claude(png_path, s.chart_page_long_edge)
@@ -80,7 +83,9 @@ def _enrich_one(pw, doc_id: str, calls: CallLog) -> tuple[str, dict | None, str 
     key = cache_key(png, s.enrich_model, want_tx)
     cached = repo.get_enrichment_cache(key)
     if cached:
+        pw.enrichment_cached = True
         return "ok", cached, None
+    calls = CallLog("job", job_id)  # one log per page: the cache entry records exactly the call that produced it
     try:
         out = get_llm().structured(model=s.enrich_model, purpose="enrich", system=[{"type": "text", "text": _prompt()}],
                                    content=_content(pw, png, want_tx), output_format=PageEnrichment,
@@ -90,6 +95,9 @@ def _enrich_one(pw, doc_id: str, calls: CallLog) -> tuple[str, dict | None, str 
     except LLMError as exc:
         return "failed", None, f"{exc.code}: {exc}"
     data = out.model_dump()
+    rec = calls.calls[-1].as_dict() if calls.calls else {}
+    # what this page cost to enrich uncached, so a later run served from the cache can still report it
+    data["_origin"] = {**{k: rec.get(k) for k in ORIGIN_FIELDS}, "calls": len(calls.calls), "source": "recorded"}
     repo.put_enrichment_cache(key, data)
     return "ok", data, None
 
@@ -101,9 +109,8 @@ def enrich_pages(pages: list, doc_id: str, job_id: str, rec, warnings: list[dict
             pw.enrichment_status = "skipped" if pw.kind not in ("empty", "failed") else "none"
     if not todo:
         return
-    calls = CallLog("job", job_id)
     with rec.stage("enrichment"), ThreadPoolExecutor(max_workers=POOL_SIZE) as pool:
-        results = list(pool.map(lambda pw: _enrich_one(pw, doc_id, calls), todo))
+        results = list(pool.map(lambda pw: _enrich_one(pw, doc_id, job_id), todo))
     skipped_quota = []
     for pw, (status, data, err) in zip(todo, results):
         pw.enrichment_status = status
@@ -120,4 +127,21 @@ def enrich_pages(pages: list, doc_id: str, job_id: str, rec, warnings: list[dict
         warnings.append({"code": "ENRICHMENT_SKIPPED_QUOTA", "page": None,
                          "message": f"daily model quota exhausted; pages {skipped_quota} were indexed from their text "
                                     "only. Re-upload after the quota resets to enrich them."})
-    log.info("enrichment_done", doc_id=doc_id, sent=len(todo), ok=sum(1 for r in results if r[0] == "ok"))
+    log.info("enrichment_done", doc_id=doc_id, sent=len(todo), ok=sum(1 for r in results if r[0] == "ok"),
+             from_cache=sum(1 for pw in todo if getattr(pw, "enrichment_cached", False)))
+
+
+def enrichment_summary(pages: list) -> dict:
+    """Enrichment calls made now vs. what the same ingestion costs uncached (from each cache entry's origin)."""
+    enriched = [pw for pw in pages if pw.enrichment_status == "ok" and pw.enrichment]
+    cached = [pw for pw in enriched if getattr(pw, "enrichment_cached", False)]
+    origins = [(pw.enrichment or {}).get("_origin") for pw in enriched]
+    known = [o for o in origins if o and o.get("cost_usd") is not None]
+    return {"pages_enriched": len(enriched), "served_from_cache": len(cached),
+            "uncached_equivalent": {"calls": sum(o.get("calls") or 1 for o in known) + (len(origins) - len(known)),
+                                    "cost_usd": round(sum(o["cost_usd"] for o in known), 6),
+                                    "input_tokens": sum(o.get("input_tokens") or 0 for o in known),
+                                    "output_tokens": sum((o.get("output_tokens") or 0) + (o.get("thinking_tokens") or 0)
+                                                         for o in known),
+                                    "pages_without_origin": len(origins) - len(known),
+                                    "origin_sources": sorted({o.get("source", "?") for o in known})}}

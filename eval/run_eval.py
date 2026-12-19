@@ -26,7 +26,7 @@ from pathlib import Path
 import httpx
 import yaml
 
-from eval.scoring import score
+from eval.scoring import reference_named, score
 
 CALLS_PER_QUESTION = 1.2
 ROOT = Path(__file__).resolve().parent
@@ -78,8 +78,8 @@ class Client:
         r.raise_for_status()
         return r.json()
 
-    def ask(self, doc_id: str, question: str, model: str | None = None) -> tuple[int, dict]:
-        opts = {"use_cache": True, **({"answer_model": model} if model else {})}
+    def ask(self, doc_id: str, question: str, model: str | None = None, use_cache: bool = True) -> tuple[int, dict]:
+        opts = {"use_cache": use_cache, **({"answer_model": model} if model else {})}
         r = self.http.post(f"/v1/documents/{doc_id}/query", json={"question": question, "options": opts})
         try:
             return r.status_code, r.json()
@@ -194,7 +194,7 @@ def run(args, client: Client, docs: dict, questions: list[dict], plan: dict) -> 
         d = plan["docs"][q["doc"]]
         while True:
             t0 = time.perf_counter()
-            status, body = client.ask(d["doc_id"], q["question"], model)
+            status, body = client.ask(d["doc_id"], q["question"], model, use_cache=not args.no_cache)
             wall = round(time.perf_counter() - t0, 2)
             code = (body.get("error") or {}).get("code")
             if status == 429 and code == "QUOTA_EXHAUSTED" and plan.get("overflow_model") and model != plan["overflow_model"]:
@@ -301,6 +301,8 @@ def report(args, questions: list[dict], plan: dict | None, stop_reason: str | No
              + (", ".join(f"`{m}` {n_}" for m, n_ in answered_by.items()) or "none"), ""]
     if stop_reason and stop_reason != "complete":
         lines += [f"> **Run incomplete:** {stop_reason}. Rows marked NOT RUN are pending.", ""]
+    ref_checks = [(q["id"], reference_named(q, r)) for q, _, r in scores if q.get("expected_reference")]
+    ref_missed = [i for i, ok in ref_checks if not ok]
     lines += ["## Summary", "",
               f"- **Pass rate: {passed}/{n}** ({(passed / n * 100 if n else 0):.0f}%)"
               + (f"; {len(questions) - n} not run" if len(questions) > n else ""),
@@ -311,6 +313,8 @@ def report(args, questions: list[dict], plan: dict | None, stop_reason: str | No
               f"{wrongly_abstained} answerable questions wrongly abstained",
               f"- Evidence grounded (all items verified, bbox on an expected page): "
               f"{sum(1 for _, s in answerable if s.evidence_grounded)}/{len(answerable)}",
+              f"- Source line names the expected figure or table: {len(ref_checks) - len(ref_missed)}/{len(ref_checks)}"
+              + (f" (missed: {', '.join(ref_missed)})" if ref_missed else "") + " (reported, not a pass condition)",
               f"- Latency per question: p50 {_pct(lat, 50) or 0:.1f} s, p95 {_pct(lat, 95) or 0:.1f} s",
               f"- Model calls per question: mean {(sum(calls) / len(calls)) if calls else 0:.2f}; by model "
               + (", ".join(f"`{m}` {k}" for m, k in by_model.items()) or "none"),
@@ -319,14 +323,30 @@ def report(args, questions: list[dict], plan: dict | None, stop_reason: str | No
               f"- Cost: paid-tier equivalent ${sum(cost):.4f} total, ${(sum(cost) / len(cost)) if cost else 0:.4f} "
               f"per question; **billed $0.00** (Gemini free tier)", ""]
     if ingest:
-        lines += ["## Ingestion", "", "| Doc | Status | Pages | Model calls | Paid-tier equiv. $ | Total ms |",
-                  "|---|---|---|---|---|---|"]
+        lines += ["## Ingestion", "",
+                  "| Doc | Status | Pages | Pages enriched | Model calls this run | Paid-tier equiv. $ this run "
+                  "| Served from cache | Uncached: model calls | Uncached: paid-tier equiv. $ | Uncached figures from | Total ms |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|"]
+        any_cached = False
         for k, d in ingest.items():
             proc = d.get("processing") or {}
             llm = proc.get("llm") or {}
-            lines.append(f"| {k} | {d.get('status')} | {d.get('pages')} | {llm.get('llm_call_count', llm.get('calls', 0))} "
-                         f"| {llm.get('cost_usd', 0)} | {proc.get('total_ms')} |")
+            enr = llm.get("enrichment") or {}
+            unc = enr.get("uncached_equivalent") or {}
+            any_cached = any_cached or bool(enr.get("served_from_cache"))
+            src = ", ".join(unc.get("origin_sources") or []) or "—"
+            if unc.get("pages_without_origin"):
+                src += f"; {unc['pages_without_origin']} page(s) without a record"
+            lines.append(f"| {k} | {d.get('status')} | {d.get('pages')} | {enr.get('pages_enriched', '—')} "
+                         f"| {llm.get('llm_call_count', llm.get('calls', 0))} | {llm.get('cost_usd', 0)} "
+                         f"| {enr.get('served_from_cache', '—')} | {unc.get('calls', '—')} | {unc.get('cost_usd', '—')} "
+                         f"| {src} | {proc.get('total_ms')} |")
         lines.append("")
+        if any_cached:
+            lines += ["_This run was served from the enrichment cache (page enrichments are cached by page image, "
+                      "model and prompt version), so it made no ingestion calls. The \"Uncached\" columns are the "
+                      "original enrichment calls that produced those cache entries: what ingesting these documents "
+                      "costs from scratch._", ""]
     lines += ["## Results", "",
               "| ID | Category | Question | Expected | Actual | Evidence | Pages | Status | Result | Model | Latency s | Calls | Cost $ (paid-tier equiv.) |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -337,8 +357,12 @@ def report(args, questions: list[dict], plan: dict | None, stop_reason: str | No
     fails = [(r["id"], r.get("notes")) for r in rows if r["result"] == "FAIL"]
     lines += ["", "## Failure notes (automatic)", ""]
     lines += [f"- **{i}**: {n_ or '—'}" for i, n_ in fails] or ["- none"]
-    lines += ["", "## Failure analysis", "", "_Written by hand after the final run._", ""]
-    (out / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    hand = "_Written by hand after the final run._\n"
+    old = (out / "REPORT.md").read_text(encoding="utf-8") if (out / "REPORT.md").exists() else ""
+    if "\n## Failure analysis\n" in old:  # keep what was written by hand when re-scoring
+        hand = old.split("\n## Failure analysis\n", 1)[1].lstrip("\n")
+    lines += ["", "## Failure analysis", ""]
+    (out / "REPORT.md").write_text("\n".join(lines) + "\n" + hand, encoding="utf-8")
     print(f"wrote {out / 'REPORT.md'} and {out / 'results.csv'}: {passed}/{n} passed")
 
 
@@ -348,6 +372,7 @@ def main(argv=None) -> int:
             stream.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base-url", default="http://127.0.0.1:8000")
+    ap.add_argument("--no-cache", action="store_true", help="ask again even if the server has a cached answer")
     ap.add_argument("--questions", default=str(ROOT / "questions.yaml"))
     ap.add_argument("--docs-dir", default=str(ROOT / "docs"))
     ap.add_argument("--out", default=str(ROOT / "results"))

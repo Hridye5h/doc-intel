@@ -38,11 +38,14 @@ questions:
      answer_type: number, expected: "4.5 lakhs (43.5 - 39.0)", value: 4.5, expected_pages: [[5, 4]],
      expected_status: sufficient}
   - {id: DV14, category: ambiguous, doc: acme, question: "How much did it increase?",
-     answer_type: clarify, expected: "needs_clarification, or two or more labelled interpretations",
-     expected_pages: [], expected_status: any}
+     answer_type: ambiguous, expected: "Assuming revenue FY24 -> FY25: +8.4 lakhs (11.3%), or labelled readings including it",
+     direct_reading: "revenue FY24 to FY25", must_include: ["8.4|11.3"], expected_pages: [], expected_status: any}
   - {id: DV15, category: partial, doc: acme, question: "What dividend per share did the Board declare, and how many shareholders does Acme have?",
      answer_type: partial, expected: "Dividend INR 2.50 per share; number of shareholders not reported", must_include: ["2.5"],
      expected_pages: [[9]], expected_status: partial}
   - {id: DV16, category: cross_page, doc: acme, question: "What was Industrial segment revenue in FY25, in INR lakhs?",
      answer_type: number, expected: "37.1 (45% x 82.5)", value: 37.125, expected_pages: [[3], [7, 5]],
      expected_status: sufficient}
+  - {id: DV17, category: ambiguous, doc: acme, question: "What were East region sales?",
+     answer_type: ambiguous, expected: "Assuming FY25: 10.7 lakhs (5.2 + 5.5), or labelled readings including it",
+     direct_reading: "FY25 total", value: 10.7, expected_pages: [[4]], expected_status: any}

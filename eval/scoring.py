@@ -98,6 +98,29 @@ def check_answer(q: dict, resp: dict) -> tuple[bool, list[str]]:
         if missing:
             notes.append(f"missing {missing}")
         return not missing, notes
+    if kind == "ambiguous":
+        # an assumption, or >= 2 labelled interpretations, and the most direct reading must be answered;
+        # `sufficient` only with a stated assumption
+        assumed = bool(resp.get("assumptions")) or bool(re.search(r"\bassum", text, re.I))
+        labelled = len(re.findall(r"(?:^|\s|\()(?:\(?[1-9a-c]\)|[1-9]\.)\s", text))
+        interpreted = len(resp.get("interpretations") or []) >= 2 or labelled >= 2
+        ok = True
+        if not (assumed or interpreted):
+            notes.append("no stated assumption and fewer than 2 labelled interpretations")
+            ok = False
+        if status == "sufficient" and not assumed:
+            notes.append("sufficient without a stated assumption")
+            ok = False
+        if q.get("value") is not None:
+            direct_ok, note = _number_ok(q, text)
+            if not direct_ok:
+                notes.append(f"most direct reading missing ({q.get('direct_reading', q['value'])})" + (f"; {note}" if note else ""))
+                ok = False
+        missing = [t for t in q.get("must_include", []) if not _includes(text, t)]
+        if missing:
+            notes.append(f"missing {missing}")
+            ok = False
+        return ok, notes
     if kind == "clarify":
         ok = bool(resp.get("needs_clarification")) or len(resp.get("interpretations") or []) >= 2
         if not ok:
@@ -116,6 +139,14 @@ def check_pages(q: dict, resp: dict) -> tuple[float, float | None]:
     union = set(p for g in groups for p in g)
     precision = (len(cited & union) / len(cited)) if cited else None
     return recall, precision
+
+
+def reference_named(q: dict, resp: dict) -> bool | None:
+    """Does the source line name the expected figure or table? (reported, not a pass condition)"""
+    if not q.get("expected_reference"):
+        return None
+    refs = [r.lower() for r in (resp.get("source") or {}).get("references") or []]
+    return q["expected_reference"].lower() in refs
 
 
 def score(q: dict, resp: dict) -> Score:
@@ -142,10 +173,13 @@ def score(q: dict, resp: dict) -> Score:
     if q["answer_type"] in ("abstain", "clarify"):
         grounded = True  # nothing to ground
         recall = 1.0
-    if q.get("expected_reference"):
-        refs = (resp.get("source") or {}).get("references") or []
-        if q["expected_reference"] not in refs and q["expected_reference"].lower() not in (resp.get("answer") or "").lower():
-            notes.append(f"reference '{q['expected_reference']}' not named")
+    if q.get("expected_reference") and not reference_named(q, resp):
+        notes.append(f"source does not name '{q['expected_reference']}'")
+    if q.get("require_warning"):
+        codes = {w if isinstance(w, str) else w.get("code") for w in resp.get("warnings") or []}
+        if q["require_warning"] not in codes:
+            notes.append(f"warning {q['require_warning']} missing")
+            answer_ok = False
     passed = answer_ok and status_ok and recall == 1.0
     return Score(q["id"], answer_ok, status_ok, round(recall, 3), None if precision is None else round(precision, 3),
                  grounded, passed, notes)

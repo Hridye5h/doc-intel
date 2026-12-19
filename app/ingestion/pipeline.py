@@ -43,6 +43,7 @@ class PageWork:
     extras: dict = field(default_factory=dict)   # tables / figure regions / drawings (M4)
     enrichment: dict | None = None
     enrichment_status: str = "none"
+    enrichment_cached: bool = False
 
 
 def run_ingestion(job_id: str, doc_id: str) -> None:
@@ -101,6 +102,9 @@ def run_ingestion(job_id: str, doc_id: str) -> None:
         for pw in pages:
             metrics.INGEST_PAGES.labels(kind=pw.kind).inc()
         stats = _stats(pages, elements, chunks)
+        from app.ingestion.enrich import enrichment_summary
+
+        stats["enrichment"] = enrichment_summary(pages)
         status = "ready_with_warnings" if warnings else "ready"
         rec.flush()
         repo.update_document(doc_id, status=status, ready_at=time.time(), warnings=warnings, stats=stats, outline=outline,
@@ -259,7 +263,7 @@ def _assemble(doc_id: str, pages: list[PageWork], warnings: list[dict]) -> tuple
             flags = injection.flags_for(b["text"], b.get("size"))
             if flags:
                 el["flags"] = flags
-                warnings.append({"code": "PROMPT_INJECTION_SUSPECTED", "page": pw.page,
+                warnings.append({"code": "SUSPICIOUS_DOCUMENT_TEXT", "page": pw.page,
                                  "message": "text that reads like instructions to an AI assistant"
                                             + (" (hidden: tiny font)" if "hidden_text" in flags else "")
                                             + "; it is treated as document content only"})
