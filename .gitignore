@@ -20,3 +20,9 @@ __pycache__/
 # local model caches
 .fastembed_cache/
 models_cache/
+
+# assignment brief and build prompts: kept on disk, not distributed
+Klarixa_Assignment.pdf
+PROMPT.md
+IMPLEMENT_PROMPT.md
+GEMINI_SWITCH_PROMPT.md
