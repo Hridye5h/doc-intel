@@ -1,7 +1,7 @@
 # Multimodal Document Intelligence Engine: CPU-only image.
 #   docker build -t doc-intel .
 #   docker run --rm -p 8000:8000 --env-file .env -v doc-intel-data:/app/data doc-intel
-# The same image runs on Hugging Face Spaces (Docker SDK, app_port 8000): see README "Deploying".
+# It also suits Hugging Face Docker Spaces (app_port 8000; needs PRO): see deploy/hf_space.py.
 FROM python:3.11-slim
 
 # RapidOCR uses OpenCV, which needs these shared libraries

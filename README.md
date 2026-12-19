@@ -81,16 +81,17 @@ Tests make no model calls (a fake model client, and a socket guard blocks the mo
 
 Open `http://127.0.0.1:8000/` for a single-page interface: upload a PDF, follow its processing, ask a question, and see the answer, its status, the source line, each piece of evidence and the cited page with the evidence boxes drawn on it. It only calls the REST API below, so it doesn't change how answers are produced. If `API_KEY` is set, the page asks for it once (as the access code) and sends it as `X-API-Key`.
 
-### Deploying (Hugging Face Spaces, free)
+### Sharing a live demo
 
-The app needs about 550 MB of memory while ingesting (measured: about 110 MB idle, 550 MB after loading the OCR and embedding models), so free hosts limited to 512 MB are too small. A free Hugging Face Space (Docker, 2 vCPU, 16 GB) runs it unchanged:
+The app needs about 550 MB of memory while ingesting (measured: about 110 MB idle, 550 MB after loading the OCR and embedding models). Free hosts found in December 2026 cap memory at 512 MB, and Hugging Face Docker Spaces now need a PRO subscription, so the free way to share a demo is to run it on your own machine behind a Cloudflare quick tunnel (no Cloudflare account needed):
 
-1. Create a Hugging Face account and a token with write access, then sign in: `uv run hf auth login`.
-2. `uv run python deploy/hf_space.py` creates the public Space `<your-username>/doc-intel` (or `--space user/name`) and uploads the files git tracks, with the Space configuration (`sdk: docker`, `app_port: 8000`) added to the README.
-3. In the Space's **Settings → Variables and secrets**, add the secrets `GEMINI_API_KEY` (your AI Studio key) and `API_KEY` (an access code you choose). Without `API_KEY`, anyone with the link can use your Gemini quota.
-4. The first build takes several minutes. Then open `https://<your-username>-doc-intel.hf.space/`.
+1. Install `cloudflared` (Windows: `winget install --id Cloudflare.cloudflared`; macOS: `brew install cloudflared`) and open a new terminal.
+2. In `.env`, set `API_KEY=` to an access code you choose. The launcher refuses to start without one, because a public link without it lets anyone use your Gemini quota.
+3. Run `uv run python deploy/serve_public.py`. It starts the app, waits until it is healthy, opens the tunnel and prints a public `https://<random>.trycloudflare.com` link. Share the link and the access code; Ctrl+C stops both.
 
-On the free tier the Space sleeps after a period without visitors and wakes on the next visit (about a minute), and its disk is temporary: uploaded documents disappear when it restarts. A public Space also shows its source files.
+The link works only while the machine is on, awake and online, and it changes each time the tunnel starts.
+
+With a Hugging Face PRO account, `uv run python deploy/hf_space.py` (after `uv run hf auth login`) creates a public Docker Space from the files git tracks instead; add `GEMINI_API_KEY` and `API_KEY` as secrets in the Space's settings.
 
 ## API
 

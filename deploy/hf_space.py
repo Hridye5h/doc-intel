@@ -1,5 +1,8 @@
 """Deploy this repository to a Hugging Face Space (Docker SDK).
 
+Docker Spaces need a Hugging Face PRO subscription (as of December 2026, creating one on a free
+account returns 402 Payment Required). For a free demo, use deploy/serve_public.py instead.
+
 Usage (after `hf auth login` with a token that has write access):
 
     uv run python deploy/hf_space.py                      # creates or updates <your-username>/doc-intel
