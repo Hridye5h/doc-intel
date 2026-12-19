@@ -55,6 +55,17 @@ def create_app() -> FastAPI:
                     "request_id": getattr(request.state, "request_id", None)}})
         return await call_next(request)
 
+    from pathlib import Path
+
+    from fastapi.responses import FileResponse
+
+    index_html = Path(__file__).parent / "static" / "index.html"
+
+    @app.get("/", include_in_schema=False)
+    async def web_page() -> FileResponse:
+        """The single-page web interface. It calls the /v1 API, sending the access code (X-API-Key) when one is set."""
+        return FileResponse(index_html, media_type="text/html")
+
     from app.api import documents, system
 
     app.include_router(system.router)

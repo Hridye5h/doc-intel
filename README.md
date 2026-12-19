@@ -77,6 +77,21 @@ Check it: `curl http://127.0.0.1:8000/health?deep=true` makes one tiny model cal
 
 Tests make no model calls (a fake model client, and a socket guard blocks the model APIs): `uv run pytest`. They do use the real embedding model, so run `uv run python -m app.prefetch_models` first on a fresh checkout.
 
+### Web page
+
+Open `http://127.0.0.1:8000/` for a single-page interface: upload a PDF, follow its processing, ask a question, and see the answer, its status, the source line, each piece of evidence and the cited page with the evidence boxes drawn on it. It only calls the REST API below, so it doesn't change how answers are produced. If `API_KEY` is set, the page asks for it once (as the access code) and sends it as `X-API-Key`.
+
+### Deploying (Hugging Face Spaces, free)
+
+The app needs about 550 MB of memory while ingesting (measured: about 110 MB idle, 550 MB after loading the OCR and embedding models), so free hosts limited to 512 MB are too small. A free Hugging Face Space (Docker, 2 vCPU, 16 GB) runs it unchanged:
+
+1. Create a Hugging Face account and a token with write access, then sign in: `uv run hf auth login`.
+2. `uv run python deploy/hf_space.py` creates the public Space `<your-username>/doc-intel` (or `--space user/name`) and uploads the files git tracks, with the Space configuration (`sdk: docker`, `app_port: 8000`) added to the README.
+3. In the Space's **Settings → Variables and secrets**, add the secrets `GEMINI_API_KEY` (your AI Studio key) and `API_KEY` (an access code you choose). Without `API_KEY`, anyone with the link can use your Gemini quota.
+4. The first build takes several minutes. Then open `https://<your-username>-doc-intel.hf.space/`.
+
+On the free tier the Space sleeps after a period without visitors and wakes on the next visit (about a minute), and its disk is temporary: uploaded documents disappear when it restarts. A public Space also shows its source files.
+
 ## API
 
 Interactive docs at `http://127.0.0.1:8000/docs`.

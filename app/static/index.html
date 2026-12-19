@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multimodal Document Intelligence Engine</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #17202a; --muted: #5d6b7a; --line: #dde2e8;
+    --accent: #0b6e69; --accent-ink: #fff; --ok: #1e7b34; --ok-bg: #e5f4e8; --warn: #8a5a00; --warn-bg: #fdf1d8;
+    --bad: #a3261b; --bad-bg: #fbe4e1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14181d; --card: #1c2228; --ink: #e8edf2; --muted: #9aa7b4; --line: #2e3740;
+      --accent: #3fb3a9; --accent-ink: #0d1316; --ok: #7fd18f; --ok-bg: #173a20; --warn: #f0c062; --warn-bg: #3a2f14;
+      --bad: #f08a80; --bad-bg: #3d1c19; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 20px 24px 8px; max-width: 1200px; margin: 0 auto; }
+  header h1 { margin: 0 0 4px; font-size: 22px; }
+  header p { margin: 0; color: var(--muted); }
+  header a { color: var(--accent); }
+  main { max-width: 1200px; margin: 0 auto; padding: 12px 24px 40px; display: grid; gap: 16px;
+         grid-template-columns: minmax(300px, 380px) 1fr; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 16px; }
+  .notice { font-size: 13px; color: var(--muted); border-left: 3px solid var(--warn); padding: 6px 10px; background: var(--warn-bg); border-radius: 4px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
+  input[type=text], input[type=password], textarea, select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; }
+  textarea { min-height: 70px; resize: vertical; }
+  button { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--line); font-weight: 500; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .docs { list-style: none; margin: 8px 0 0; padding: 0; max-height: 320px; overflow: auto; }
+  .docs li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 6px; cursor: pointer; }
+  .docs li.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .docs .name { font-weight: 600; word-break: break-all; }
+  .small { font-size: 12px; color: var(--muted); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .b-ok { color: var(--ok); background: var(--ok-bg); }
+  .b-warn { color: var(--warn); background: var(--warn-bg); }
+  .b-bad { color: var(--bad); background: var(--bad-bg); }
+  .answer { font-size: 17px; margin: 6px 0 10px; white-space: pre-wrap; }
+  .kv { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; font-size: 14px; }
+  .kv div:nth-child(odd) { color: var(--muted); }
+  .ev { border-top: 1px solid var(--line); padding: 8px 0; font-size: 14px; }
+  .ev q { font-style: italic; }
+  .pages { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .pageimg { max-width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .error { color: var(--bad); background: var(--bad-bg); padding: 8px 10px; border-radius: 6px; font-size: 14px; white-space: pre-wrap; }
+  .hidden { display: none; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  progress { width: 100%; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Multimodal Document Intelligence Engine</h1>
+  <p>Upload a PDF, ask a question, and get an answer with its source pages, evidence and an evidence status.
+     <a href="/docs">REST API docs</a></p>
+</header>
+<main>
+  <section>
+    <div class="card" id="accessCard">
+      <h2>Access</h2>
+      <p class="small" id="accessMsg">This deployment may require an access code.</p>
+      <label for="code">Access code</label>
+      <input type="password" id="code" autocomplete="off" placeholder="Paste the access code">
+      <div class="row"><button id="saveCode">Save</button><span class="small" id="codeState"></span></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Documents</h2>
+      <label for="file">Upload a PDF</label>
+      <input type="file" id="file" accept="application/pdf,.pdf">
+      <div class="row"><button id="upload">Upload</button><span class="small" id="uploadState"></span></div>
+      <progress id="progress" class="hidden" max="1" value="0"></progress>
+      <ul class="docs" id="docs"></ul>
+      <div class="row"><button class="secondary" id="refresh">Refresh list</button></div>
+    </div>
+
+    <p class="notice" style="margin-top:16px">
+      Runs on Google's Gemini API free tier: uploaded documents and questions are sent to Google and may be used to improve
+      its products. Don't upload confidential documents. A daily request limit is shared by everyone using this demo, and
+      uploaded files are deleted whenever the server restarts.
+    </p>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>Ask a question</h2>
+      <div class="small" id="selected">Select or upload a document first.</div>
+      <label for="question">Question</label>
+      <textarea id="question" placeholder="For example: What was the total revenue, and on which page is it reported?"></textarea>
+      <div class="row"><button id="ask" disabled>Ask</button><span class="small" id="askState"></span></div>
+    </div>
+
+    <div class="card hidden" id="result" style="margin-top:16px">
+      <div class="row" style="margin-top:0"><span id="status" class="badge"></span><span class="small" id="usage"></span></div>
+      <div class="answer" id="answer"></div>
+      <div class="kv" id="facts"></div>
+      <div id="warnings"></div>
+      <h2 style="margin-top:14px">Evidence</h2>
+      <div id="evidence"></div>
+      <div class="pages" id="pageTabs"></div>
+      <img id="pageImg" class="pageimg hidden" alt="Page with the evidence highlighted">
+      <details style="margin-top:10px"><summary>Raw JSON response</summary><pre id="raw" class="small" style="white-space:pre-wrap"></pre></details>
+    </div>
+    <div class="error hidden" id="error" style="margin-top:16px"></div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const state = { docId: null, lastQuery: null, pollTimer: null };
+  const codeKey = "docintel.accessCode";
+
+  function headers(extra) {
+    const h = Object.assign({}, extra || {});
+    const code = localStorage.getItem(codeKey);
+    if (code) h["X-API-Key"] = code;
+    return h;
+  }
+
+  async function api(path, opts) {
+    const res = await fetch(path, Object.assign({}, opts || {}, { headers: headers((opts || {}).headers) }));
+    if (res.status === 401) { showAccess(true); throw new Error("Access code missing or wrong. Enter it in the Access box."); }
+    const type = res.headers.get("content-type") || "";
+    const body = type.includes("application/json") ? await res.json() : await res.text();
+    if (!res.ok) {
+      const e = body && body.error ? `${body.error.code}: ${body.error.message}` : `HTTP ${res.status}`;
+      throw new Error(e);
+    }
+    return body;
+  }
+
+  function showError(msg) { const e = $("error"); e.textContent = msg; e.classList.toggle("hidden", !msg); }
+  function showAccess(needed) {
+    $("accessMsg").textContent = needed ? "This deployment requires an access code." : "Access code saved.";
+    $("codeState").textContent = localStorage.getItem(codeKey) ? "saved in this browser" : "";
+  }
+
+  $("saveCode").onclick = () => {
+    const v = $("code").value.trim();
+    if (v) localStorage.setItem(codeKey, v); else localStorage.removeItem(codeKey);
+    $("code").value = "";
+    showAccess(false); showError(""); loadDocs();
+  };
+
+  function statusBadge(el, status) {
+    el.textContent = status || "";
+    el.className = "badge " + ({ sufficient: "b-ok", ready: "b-ok", partial: "b-warn", ready_with_warnings: "b-warn",
+      queued: "b-warn", running: "b-warn" }[status] || "b-bad");
+  }
+
+  async function loadDocs() {
+    try {
+      const data = await api("/v1/documents");
+      const ul = $("docs"); ul.innerHTML = "";
+      for (const d of data.documents) {
+        const li = document.createElement("li");
+        if (d.doc_id === state.docId) li.classList.add("sel");
+        const name = document.createElement("div"); name.className = "name"; name.textContent = d.filename;
+        const meta = document.createElement("div"); meta.className = "small";
+        const b = document.createElement("span"); statusBadge(b, d.status);
+        meta.append(`${d.page_count} pages · `, b);
+        li.append(name, meta);
+        li.onclick = () => selectDoc(d);
+        ul.append(li);
+      }
+      if (!data.documents.length) ul.innerHTML = '<li class="small">No documents yet.</li>';
+      showError("");
+    } catch (e) { showError(e.message); }
+  }
+
+  function selectDoc(d) {
+    state.docId = d.doc_id;
+    const ready = d.status === "ready" || d.status === "ready_with_warnings";
+    $("selected").textContent = `Selected: ${d.filename} (${d.status})`;
+    $("ask").disabled = !ready;
+    loadDocs();
+  }
+
+  $("refresh").onclick = loadDocs;
+
+  $("upload").onclick = async () => {
+    const f = $("file").files[0];
+    if (!f) { showError("Choose a PDF first."); return; }
+    const form = new FormData(); form.append("file", f);
+    $("upload").disabled = true; $("uploadState").textContent = "Uploading…"; showError("");
+    try {
+      const r = await api("/v1/documents", { method: "POST", body: form });
+      state.docId = r.doc_id;
+      $("uploadState").textContent = r.deduplicated ? "Already uploaded." : "Processing…";
+      pollDoc(r.doc_id);
+    } catch (e) { showError(e.message); $("uploadState").textContent = ""; $("upload").disabled = false; }
+  };
+
+  function pollDoc(docId) {
+    clearTimeout(state.pollTimer);
+    const bar = $("progress"); bar.classList.remove("hidden");
+    const tick = async () => {
+      try {
+        const d = await api(`/v1/documents/${docId}`);
+        const p = d.progress || {};
+        bar.max = p.pages_total || 1; bar.value = p.pages_done || 0;
+        $("uploadState").textContent = `${d.status}${p.stage ? " · " + p.stage : ""} · ${p.pages_done || 0}/${p.pages_total || "?"} pages`;
+        if (d.status === "queued" || d.status === "running") { state.pollTimer = setTimeout(tick, 2000); return; }
+        bar.classList.add("hidden"); $("upload").disabled = false;
+        if (d.status === "failed") showError(`Ingestion failed: ${d.error ? d.error.code + ": " + d.error.message : "unknown error"}`);
+        else $("uploadState").textContent = `Ready (${d.status}).`;
+        selectDoc({ doc_id: docId, filename: d.filename, status: d.status });
+      } catch (e) { showError(e.message); bar.classList.add("hidden"); $("upload").disabled = false; }
+    };
+    tick();
+  }
+
+  $("ask").onclick = async () => {
+    const q = $("question").value.trim();
+    if (!q || !state.docId) return;
+    $("ask").disabled = true; $("askState").textContent = "Thinking… (usually 5–20 s)"; showError("");
+    try {
+      const r = await api(`/v1/documents/${state.docId}/query`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
+      render(r);
+      $("askState").textContent = "";
+    } catch (e) { showError(e.message); $("askState").textContent = ""; }
+    $("ask").disabled = false;
+  };
+
+  function addFact(label, value) {
+    if (value === null || value === undefined || value === "" || (Array.isArray(value) && !value.length)) return;
+    const k = document.createElement("div"); k.textContent = label;
+    const v = document.createElement("div"); v.textContent = Array.isArray(value) ? value.join("; ") : value;
+    $("facts").append(k, v);
+  }
+
+  function render(r) {
+    state.lastQuery = r;
+    $("result").classList.remove("hidden");
+    statusBadge($("status"), r.evidence_status);
+    $("answer").textContent = r.needs_clarification ? (r.clarifying_question || "The question is ambiguous.") : (r.answer || "(no answer)");
+    const u = r.usage || {};
+    const secs = u.latency_ms && u.latency_ms.total ? (u.latency_ms.total / 1000).toFixed(1) + " s" : "";
+    $("usage").textContent = [secs, u.llm_call_count != null ? `${u.llm_call_count} model call(s)` : "",
+      u.cost_usd != null ? `≈ $${u.cost_usd.toFixed(4)} at paid-tier prices, billed $${(u.billed_usd || 0).toFixed(2)}` : ""]
+      .filter(Boolean).join(" · ");
+    $("facts").innerHTML = "";
+    addFact("Source", r.source && r.source.display);
+    addFact("Interpretations", r.interpretations);
+    addFact("Assumptions", r.assumptions);
+    addFact("Missing", r.missing_information);
+    if (r.calculation && r.calculation.result_display) addFact("Calculation", `${r.calculation.expression} = ${r.calculation.result_display}`);
+    addFact("Confidence", r.confidence != null ? r.confidence.toFixed(2) : null);
+    const w = (r.warnings || []).map((x) => typeof x === "string" ? x : (x.code || JSON.stringify(x)));
+    $("warnings").innerHTML = "";
+    if (w.length) { const d = document.createElement("div"); d.className = "small"; d.style.marginTop = "8px"; d.textContent = "Warnings: " + w.join(", "); $("warnings").append(d); }
+
+    const ev = $("evidence"); ev.innerHTML = "";
+    (r.evidence || []).forEach((e) => {
+      const d = document.createElement("div"); d.className = "ev";
+      const head = document.createElement("div");
+      head.textContent = `Page ${e.page}${e.label ? " · " + e.label : ""} · ${e.evidence_type}${e.verified ? " · verified" : " · not verified"}`;
+      head.className = "small";
+      const body = document.createElement("div");
+      if (e.quote) { const qq = document.createElement("q"); qq.textContent = e.quote; body.append(qq); }
+      else body.textContent = e.text || "";
+      d.append(head, body); ev.append(d);
+    });
+    if (!(r.evidence || []).length) ev.innerHTML = '<div class="small">No supporting evidence was found in the document.</div>';
+
+    const pages = [...new Set((r.evidence || []).map((e) => e.page).concat((r.source && r.source.pages) || []))].sort((a, b) => a - b);
+    const tabs = $("pageTabs"); tabs.innerHTML = "";
+    $("pageImg").classList.add("hidden");
+    pages.forEach((p, i) => {
+      const b = document.createElement("button"); b.className = "secondary"; b.textContent = `Page ${p}`;
+      b.onclick = () => showPage(r, p);
+      tabs.append(b);
+      if (i === 0) showPage(r, p);
+    });
+    $("raw").textContent = JSON.stringify(r, null, 2);
+  }
+
+  async function showPage(r, page) {
+    try {
+      const res = await fetch(`/v1/documents/${r.doc_id}/pages/${page}/image?highlight=${encodeURIComponent(r.query_id)}`, { headers: headers() });
+      if (!res.ok) throw new Error(`Could not load page ${page} (HTTP ${res.status}).`);
+      const img = $("pageImg");
+      if (img.src.startsWith("blob:")) URL.revokeObjectURL(img.src);
+      img.src = URL.createObjectURL(await res.blob());
+      img.classList.remove("hidden");
+    } catch (e) { showError(e.message); }
+  }
+
+  showAccess(false);
+  loadDocs();
+})();
+</script>
+</body>
+</html>

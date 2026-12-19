@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCANNED_DIRS = [ROOT / "app", ROOT / "config"]
-SUFFIXES = {".py", ".md", ".yaml", ".yml", ".sql", ".json", ".txt"}
+SUFFIXES = {".py", ".md", ".yaml", ".yml", ".sql", ".json", ".txt", ".html"}
 
 FORBIDDEN = [
     r"\bacme\b", r"meera", r"\bpune\b", r"klarixa", r"resnet", r"residual learning", r"\bimagenet\b", r"cifar",
