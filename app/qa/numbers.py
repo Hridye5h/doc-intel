@@ -57,6 +57,23 @@ _YEAR_RANGE_BEFORE = re.compile(r"(?:19|20)\d\d[-‐‑–/]$")
 _CURRENCY = re.compile(r"₹|Rs\.?|INR|USD|\$|€|£", re.I)
 
 
+_MONTH = (r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|"
+          r"Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?|JAN|FEB|MAR|APR|MAY|JUNE?|JULY?|AUG|SEPT?|OCT|NOV|DEC)")
+_DATE = re.compile(
+    rf"\b\d{{1,2}}(?:st|nd|rd|th)?[\s\-/.]+{_MONTH}\.?(?:,?[\s\-/]+\d{{2,4}})?\b"     # 31 March 2025, 31-Mar-25
+    rf"|\b{_MONTH}\.?\s+\d{{1,2}}(?:st|nd|rd|th)?(?:,?\s+\d{{2,4}})?\b"                 # March 31, 2025
+    r"|\b\d{1,2}[./\-]\d{1,2}[./\-]\d{2,4}\b"                                     # 31.03.2025, 31/03/2025
+    r"|\b\d{4}-\d{2}-\d{2}\b"                                                    # 2025-03-31
+    r"|\b(?:FY|CY)\s?\d{2,4}(?:\s?[-‐‑–/]\s?\d{2,4})?\b"                             # FY2024-25, FY24
+    r"|\b[HQ][1-4](?:\s?FY\s?\d{2,4})?\b"                                          # H1, Q4 FY25
+)
+
+
+def date_spans(text: str) -> list[tuple[int, int]]:
+    """Character spans of dates and periods: their numbers are labels, not amounts."""
+    return [m.span() for m in _DATE.finditer(text or "")]
+
+
 def _is_name_or_label(text: str, m: re.Match) -> bool:
     """A number that names something rather than measuring it: Class-10, Model-110, 12-month, a year."""
     before = text[max(0, m.start("num") - 5):m.start("num")]
@@ -75,7 +92,10 @@ def extract_numbers(text: str, skip_refs: bool = True, skip_names: bool = False)
     out: list[Num] = []
     if not text:
         return out
+    dates = date_spans(text) if skip_names else []
     for m in _NUM.finditer(text):
+        if any(a <= m.start("num") and m.end("num") <= b for a, b in dates):
+            continue
         before = text[max(0, m.start() - 12):m.start()]
         if skip_refs and _REF_BEFORE.search(before):
             continue
@@ -95,7 +115,7 @@ def extract_numbers(text: str, skip_refs: bool = True, skip_names: bool = False)
 
 def extract_amounts(text: str) -> list[Num]:
     """Numbers in an answer that state a quantity: whole tokens, without figure/table/page/note numbers, names
-    (Class-10, Model-110, 12-month, conv3_x, FY25, Q4) or years."""
+    (Class-10, Model-110, 12-month, conv3_x, FY25, Q4), years or dates (31 March 2025, 31/03/2025, FY2024-25)."""
     return extract_numbers(text, skip_refs=True, skip_names=True)
 
 

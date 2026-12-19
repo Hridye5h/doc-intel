@@ -127,3 +127,50 @@ def test_calc_override_appends_when_the_result_is_not_clear():
     assert r["answer"].startswith(answer) and r["answer"].endswith("= 11.3%)")
     assert "calc_appended" in r["warnings"] and r["evidence_status"] == "partial"
     assert any(w.startswith("UNGROUNDED_NUMBER: 12.5%") for w in r["warnings"])
+
+
+# ---- pipeline 6: dates are labels; a stated decrease matches a negative result
+TABLE2_ACME = {"element_id": "e_t2", "element_type": "table", "page": 6, "source": "pdf_text",
+               "text": "Department | Plant A | Plant B\nOperations | 260 | 160"}
+QUARTERS = {"element_id": "e_q", "element_type": "chart", "page": 7, "source": "vlm",
+            "text": "Quarterly revenue FY25 (INR lakhs): Q1 18, Q2 21, Q3 19.5, Q4 24"}
+ELEMENTS.update({"e_t2": TABLE2_ACME, "e_q": QUARTERS})
+
+
+def test_dates_and_periods_are_not_amounts():
+    for text in ("31 March 2025", "as at 31 March 2025", "March 31, 2025", "31.03.2025", "31/03/2025", "31-Mar-25",
+                 "2025-03-31", "FY2024-25", "FY24-25", "H1", "Q4 FY25", "1st April 2024"):
+        assert numbers.extract_amounts(f"Cash was INR 4.2 lakhs on {text}.") == numbers.extract_amounts(
+            "Cash was INR 4.2 lakhs.") != [], text
+    assert [n.value for n in numbers.extract_amounts("The target of 10 may be revised; sales were 24 lakhs.")] == [10, 24]
+
+
+def test_tb5_date_in_answer_keeps_it_sufficient():
+    answer = ("As of 31 March 2025, the Operations department has a total of 420 employees, consisting of 260 in "
+              "Plant A and 160 in Plant B (Table 2).")
+    ev = [_ev("e_t2", "Plant A", page=6), _ev("e_t2", "260", page=6), _ev("e_t2", "Plant B", page=6),
+          _ev("e_t2", "160", page=6)]
+    outcome, r = _run(answer, ev)
+    assert outcome.ungrounded_numbers == [] and outcome.passed
+    assert r["answer"] == answer and r["evidence_status"] == "sufficient" and r["warnings"] == []
+
+
+def test_balance_sheet_heading_date_is_a_label():
+    answer = "As at 31 March 2025, the balance sheet shows total revenue of INR 82.5 lakhs."
+    outcome, r = _run(answer, [_ev("e_rev", "Full-year revenue reached INR 82.5 lakhs.", page=7, kind="text")])
+    assert outcome.passed and r["evidence_status"] == "sufficient" and r["answer"] == answer
+
+
+def test_n1_stated_decrease_is_not_duplicated():
+    answer = "Revenue changed from INR 21 lakhs in Q2 to INR 19.5 lakhs in Q3, a decrease of 7.14% (Figure 3)."
+    calc = Calculation(expression="(q3 - q2) / q2 * 100",
+                       operands=[Operand(name="q2", value=21.0, unit="INR lakhs", evidence_index=0),
+                                 Operand(name="q3", value=19.5, unit="INR lakhs", evidence_index=1)],
+                       result_unit="%", rounding=2)
+    ev = [_ev("e_q", "Q2 21", page=7, kind="chart_value"), _ev("e_q", "Q3 19.5", page=7, kind="chart_value")]
+    outcome, r = _run(answer, ev, calc)
+    assert r["answer"] == answer and not any(w.startswith("calc_") for w in r["warnings"])
+    assert r["evidence_status"] == "sufficient"
+    # a stated increase does not match a negative result: the computed value is appended
+    _, r2 = _run(answer.replace("a decrease of", "an increase of"), ev, calc)
+    assert r2["answer"].endswith("= -7.14%)") and "calc_appended" in r2["warnings"]

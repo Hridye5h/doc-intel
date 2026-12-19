@@ -37,10 +37,26 @@ def _ev_dict(ev, verified: bool, notes: list[str]) -> dict:
     return d
 
 
-def _states_result(n: numbers.Num, calc: dict) -> bool:
+_DOWN = re.compile(r"\b(decreas\w*|declin\w*|fell|fall\w*|drop\w*|lower|down|loss\w*|reduc\w*|shrank|"
+                   r"contract\w*|dip\w*)\b", re.I)
+_UP = re.compile(r"\b(increas\w*|grew|grow\w*|rose|rise\w*|gain\w*|higher|up|improv\w*)\b", re.I)
+
+
+def _states_result(n: numbers.Num, calc: dict, answer: str = "") -> bool:
+    """Does the answer already state the calculator's result? A size written with matching wording counts:
+    "a decrease of 7.14%" states -7.14%."""
     d = n.decimals
-    return any(v is not None and abs(round(float(v), d) - n.value) <= 0.5 * 10 ** (-d) + 1e-9
-               for v in (calc.get("result"), calc.get("raw_result")))
+    near = answer[max(0, n.num_start - 40):n.num_end + 15] if n.num_start >= 0 else ""
+    for v in (calc.get("result"), calc.get("raw_result")):
+        if v is None:
+            continue
+        v = float(v)
+        if abs(round(v, d) - n.value) <= 0.5 * 10 ** (-d) + 1e-9:
+            return True
+        if abs(round(abs(v), d) - abs(n.value)) <= 0.5 * 10 ** (-d) + 1e-9 and near:
+            if (v < 0 and _DOWN.search(near)) or (v > 0 and n.value < 0 and _UP.search(near)):
+                return True
+    return False
 
 
 def _calc_override(answer: str, calc: dict, ungrounded: list[str]) -> tuple[str, str | None, list[str]]:
@@ -51,7 +67,7 @@ def _calc_override(answer: str, calc: dict, ungrounded: list[str]) -> tuple[str,
     Returns (answer, warning or None, numbers still ungrounded).
     """
     stated = numbers.extract_amounts(answer)
-    if any(_states_result(n, calc) for n in stated):
+    if any(_states_result(n, calc, answer) for n in stated):
         return answer, None, ungrounded
     want_pct = (calc.get("result_unit") or "").strip().lower() in ("%", "percent")
     cands = [n for n in stated if n.raw in ungrounded and n.is_percent == want_pct]

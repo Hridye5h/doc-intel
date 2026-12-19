@@ -53,14 +53,17 @@ Contents: [Quickstart](#quickstart) · [API](#api) · [Architecture](#architectu
 
 ## Quickstart
 
-Requirements: Python 3.11 and [uv](https://docs.astral.sh/uv/), on Windows, macOS or Linux. No GPU. The first upload downloads a small embedding model (about 65 MB) into `models_cache/`.
+Requirements: Python 3.11 and [uv](https://docs.astral.sh/uv/), on Windows, macOS or Linux. No GPU.
 
 ```powershell
 git clone <this repository> doc-intel
 cd doc-intel
 uv sync
 copy .env.example .env
+uv run python -m app.prefetch_models
 ```
+
+`app.prefetch_models` downloads the local embedding model (about 65 MB, and the reranker if `ENABLE_RERANKER` is on) into `models_cache/`, with a progress line and up to 3 retries; run again, it finds the files cached and returns at once. How long the first download takes depends on Hugging Face's speed. Run it before the tests and the server, which otherwise wait for this download on first use.
 
 Get a free Gemini API key (no billing) at [Google AI Studio](https://aistudio.google.com/apikey) and put it in `.env` as `GEMINI_API_KEY=`. Then start the server:
 
@@ -72,7 +75,7 @@ Or with Docker: `docker compose up --build` (reads the same `.env`). The Dockerf
 
 Check it: `curl http://127.0.0.1:8000/health?deep=true` makes one tiny model call and shows each model's remaining daily requests.
 
-Tests make no model calls (a fake model client, and a socket guard blocks the model APIs): `uv run pytest`. They do use the real embedding model, so on a fresh checkout the first run downloads it (about 65 MB) from Hugging Face unless `models_cache/` is already populated; on a slow connection, uploads and tests wait for that download.
+Tests make no model calls (a fake model client, and a socket guard blocks the model APIs): `uv run pytest`. They do use the real embedding model, so run `uv run python -m app.prefetch_models` first on a fresh checkout.
 
 ## API
 

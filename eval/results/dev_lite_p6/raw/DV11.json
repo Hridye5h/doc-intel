@@ -1,0 +1,115 @@
+{
+  "pipeline_version": "6",
+  "doc_id": "d_55343d7c",
+  "question": "Which component supplies the Warehouse?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 5.87,
+  "ts": "2026-12-19T17:26:36.007652+00:00",
+  "response": {
+    "query_id": "q_3f39bae2d87f",
+    "doc_id": "d_55343d7c",
+    "question": "Which component supplies the Warehouse?",
+    "answer": "The Supplier supplies the Warehouse (Figure 4).",
+    "source": {
+      "pages": [
+        8
+      ],
+      "references": [
+        "Figure 4"
+      ],
+      "display": "Page 8, Figure 4"
+    },
+    "evidence": [
+      {
+        "evidence_type": "diagram_relation",
+        "element_id": "e_5534_008_013",
+        "page": 8,
+        "page_label": "8",
+        "label": "Figure 4",
+        "text": "Supplier -> Warehouse edge in Figure 4",
+        "quote": "",
+        "table_cell": null,
+        "supports": "Shows that the Supplier supplies the Warehouse",
+        "bbox": [
+          57.0,
+          127.89,
+          528.0,
+          561.89
+        ],
+        "bbox_norm": [
+          0.0958,
+          0.1519,
+          0.887,
+          0.6674
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_drawing",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 5848.6,
+        "analyze": 0.0,
+        "retrieve": 5.9,
+        "assemble": 645.3,
+        "llm_answer": 5191.4,
+        "verify": 0.2,
+        "status": 0.0,
+        "map_evidence": 4.9
+      },
+      "llm_call_count": 1,
+      "input_tokens": 11527,
+      "cached_tokens": 0,
+      "output_tokens": 243,
+      "thinking_tokens": 206,
+      "cost_usd": 0.004581,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 11527,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 243,
+          "thinking_tokens": 206,
+          "cost_usd": 0.004581,
+          "billed_usd": 0.0,
+          "latency_ms": 5182.0,
+          "attempts": 1,
+          "image_input_tokens": 8736,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

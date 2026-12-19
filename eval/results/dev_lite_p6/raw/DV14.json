@@ -1,0 +1,279 @@
+{
+  "pipeline_version": "6",
+  "doc_id": "d_55343d7c",
+  "question": "How much did it increase?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 15.71,
+  "ts": "2026-12-19T17:27:01.872734+00:00",
+  "response": {
+    "query_id": "q_f5cb9d75ffef",
+    "doc_id": "d_55343d7c",
+    "question": "How much did it increase?",
+    "answer": "Assuming total revenue increase, full-year total revenue increased by INR 8.4 lakhs from INR 74.1 lakhs in FY24 to INR 82.5 lakhs in FY25.",
+    "source": {
+      "pages": [
+        5
+      ],
+      "references": [
+        "Table 1"
+      ],
+      "display": "Page 5, Table 1"
+    },
+    "evidence": [
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 5,
+        "page_label": "5",
+        "label": "Table 1",
+        "text": "35.7",
+        "quote": "35.7",
+        "table_cell": {
+          "row": 8,
+          "col": 1
+        },
+        "supports": "FY24 H1 total",
+        "bbox": [
+          186.0,
+          106.0,
+          271.0,
+          124.0
+        ],
+        "bbox_norm": [
+          0.3125,
+          0.1259,
+          0.4552,
+          0.1473
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 5,
+        "page_label": "5",
+        "label": "Table 1",
+        "text": "38.4",
+        "quote": "38.4",
+        "table_cell": {
+          "row": 8,
+          "col": 2
+        },
+        "supports": "FY24 H2 total",
+        "bbox": [
+          271.0,
+          106.0,
+          356.0,
+          124.0
+        ],
+        "bbox_norm": [
+          0.4552,
+          0.1259,
+          0.598,
+          0.1473
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 5,
+        "page_label": "5",
+        "label": "Table 1",
+        "text": "39.0",
+        "quote": "39.0",
+        "table_cell": {
+          "row": 8,
+          "col": 3
+        },
+        "supports": "FY25 H1 total",
+        "bbox": [
+          356.0,
+          106.0,
+          441.0,
+          124.0
+        ],
+        "bbox_norm": [
+          0.598,
+          0.1259,
+          0.7408,
+          0.1473
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 5,
+        "page_label": "5",
+        "label": "Table 1",
+        "text": "43.5",
+        "quote": "43.5",
+        "table_cell": {
+          "row": 8,
+          "col": 4
+        },
+        "supports": "FY25 H2 total",
+        "bbox": [
+          441.0,
+          106.0,
+          526.0,
+          124.0
+        ],
+        "bbox_norm": [
+          0.7408,
+          0.1259,
+          0.8836,
+          0.1473
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 0.99,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [
+      "Absolute increase in total annual revenue between FY24 and FY25",
+      "Percentage increase in total annual revenue between FY24 and FY25"
+    ],
+    "assumptions": [
+      "Assuming total revenue increase refers to the absolute change in full-year total revenue between FY24 and FY25."
+    ],
+    "missing_information": null,
+    "calculation": {
+      "expression": "fy25_h1 + fy25_h2 - (fy24_h1 + fy24_h2)",
+      "operands": [
+        {
+          "name": "fy24_h1",
+          "value": 35.7,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        },
+        {
+          "name": "fy24_h2",
+          "value": 38.4,
+          "unit": "INR lakhs",
+          "evidence_index": 1,
+          "grounded": true
+        },
+        {
+          "name": "fy25_h1",
+          "value": 39.0,
+          "unit": "INR lakhs",
+          "evidence_index": 2,
+          "grounded": true
+        },
+        {
+          "name": "fy25_h2",
+          "value": 43.5,
+          "unit": "INR lakhs",
+          "evidence_index": 3,
+          "grounded": true
+        }
+      ],
+      "result": 8.4,
+      "raw_result": 8.400000000000006,
+      "result_unit": "INR lakhs",
+      "result_display": "8.4 INR lakhs",
+      "unverified_operands": []
+    },
+    "verification": {
+      "passed": true,
+      "rounds": 2,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 15676.4,
+        "analyze": 0.1,
+        "retrieve": 18.1,
+        "assemble": 1143.8,
+        "llm_answer": 14502.1,
+        "verify": 5.5,
+        "status": 0.4,
+        "map_evidence": 5.3
+      },
+      "llm_call_count": 2,
+      "input_tokens": 21710,
+      "cached_tokens": 0,
+      "output_tokens": 1639,
+      "thinking_tokens": 4042,
+      "cost_usd": 0.020715,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 10819,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 690,
+          "thinking_tokens": 1267,
+          "cost_usd": 0.008138,
+          "billed_usd": 0.0,
+          "latency_ms": 5781.5,
+          "attempts": 1,
+          "image_input_tokens": 6552,
+          "finish_reason": "STOP",
+          "error": null
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer_retry",
+          "provider": "gemini",
+          "input_tokens": 10891,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 949,
+          "thinking_tokens": 2775,
+          "cost_usd": 0.012577,
+          "billed_usd": 0.0,
+          "latency_ms": 8701.2,
+          "attempts": 1,
+          "image_input_tokens": 6552,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

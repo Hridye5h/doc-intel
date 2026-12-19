@@ -15,8 +15,8 @@ RUN uv sync --frozen --no-dev --no-install-project
 
 COPY app ./app
 COPY config ./config
-# Download the local embedding model at build time so the first upload does not wait for it
-RUN uv run --no-dev python -c "from app.retrieval.embed import get_embedder; get_embedder()" || true
+# Download the local models at build time so the first upload does not wait for them (3 retries)
+RUN uv run --no-dev python -m app.prefetch_models
 
 EXPOSE 8000
 VOLUME ["/app/data"]

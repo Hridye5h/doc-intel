@@ -1,0 +1,150 @@
+{
+  "pipeline_version": "6",
+  "doc_id": "d_55343d7c",
+  "question": "How many people did the company employ at year end?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 4.06,
+  "ts": "2026-12-19T17:25:47.579976+00:00",
+  "response": {
+    "query_id": "q_b1d7533eb020",
+    "doc_id": "d_55343d7c",
+    "question": "How many people did the company employ at year end?",
+    "answer": "At the end of the financial year (31 March 2025), the company employed 1,240 people (Table 2, page 6).",
+    "source": {
+      "pages": [
+        1,
+        6
+      ],
+      "references": [
+        "Table 2"
+      ],
+      "display": "Page 1, Page 6, Table 2"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_001_004",
+        "page": 1,
+        "page_label": "1",
+        "label": null,
+        "text": "At the end of the financial year it employed 1,240 people across two plants, a central warehouse and a quality-control laboratory.",
+        "quote": "At the end of the financial year it employed 1,240 people across two plants, a central warehouse and a quality-control laboratory.",
+        "table_cell": null,
+        "supports": "Employed 1,240 people at the end of the financial year.",
+        "bbox": [
+          56.0,
+          327.21,
+          271.93,
+          356.14
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.3887,
+          0.4568,
+          0.423
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_006_006",
+        "page": 6,
+        "page_label": "6",
+        "label": "Table 2",
+        "text": "1,240",
+        "quote": "1,240",
+        "table_cell": {
+          "row": 6,
+          "col": 2
+        },
+        "supports": "Total headcount of 1,240 as of 31 March 2025.",
+        "bbox": [
+          346.0,
+          267.5,
+          446.0,
+          285.5
+        ],
+        "bbox_norm": [
+          0.5812,
+          0.3177,
+          0.7492,
+          0.3391
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 4029.1,
+        "analyze": 2.9,
+        "retrieve": 773.2,
+        "assemble": 405.5,
+        "llm_answer": 2829.7,
+        "verify": 10.4,
+        "status": 0.0,
+        "map_evidence": 4.4
+      },
+      "llm_call_count": 1,
+      "input_tokens": 7616,
+      "cached_tokens": 0,
+      "output_tokens": 438,
+      "thinking_tokens": 186,
+      "cost_usd": 0.003845,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 7616,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 438,
+          "thinking_tokens": 186,
+          "cost_usd": 0.003845,
+          "billed_usd": 0.0,
+          "latency_ms": 2818.7,
+          "attempts": 1,
+          "image_input_tokens": 4368,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "acme": {
+    "doc_id": "d_55343d7c",
+    "status": "ready_with_warnings",
+    "pages": 10,
+    "warnings": [
+      {
+        "code": "SUSPICIOUS_DOCUMENT_TEXT",
+        "page": 10,
+        "message": "text that reads like instructions to an AI assistant (hidden: tiny font); it is treated as document content only"
+      }
+    ],
+    "processing": {
+      "total_ms": 42309,
+      "stages_ms": {
+        "assemble": 85.5,
+        "chunking": 1.2,
+        "enrichment": 2823.6,
+        "figures": 271.5,
+        "index": 5301.9,
+        "layout": 10.8,
+        "ocr": 16017.1,
+        "open": 0.3,
+        "persist": 93.2,
+        "render": 2439.4,
+        "tables": 14768.8,
+        "text_layer": 39.7
+      },
+      "failures": [],
+      "llm": {
+        "calls": 0,
+        "input_tokens": 0,
+        "cached_tokens": 0,
+        "output_tokens": 0,
+        "thinking_tokens": 0,
+        "errors": 0,
+        "cost_usd": 0,
+        "billed_usd": 0,
+        "by_model": {},
+        "llm_call_count": 0,
+        "billing_tier": "free",
+        "enrichment": {
+          "pages_enriched": 8,
+          "served_from_cache": 8,
+          "uncached_equivalent": {
+            "calls": 8,
+            "cost_usd": 0.01382,
+            "input_tokens": 23689,
+            "output_tokens": 2685,
+            "pages_without_origin": 0,
+            "origin_sources": [
+              "llm_calls history (matched by time)"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
