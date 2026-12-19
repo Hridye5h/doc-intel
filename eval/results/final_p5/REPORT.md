@@ -77,6 +77,8 @@ _This run was served from the enrichment cache (page enrichments are cached by p
 
 _Written by hand after the run (2026-12-19). Pipeline 5, tag `eval-p5`, one run, no code changed after the tag._
 
+> Intermediate step. The final code is pipeline 6 (38/39): [final_p6/REPORT.md](../final_p6/REPORT.md).
+
 **Two results are shown because pipeline 5 was fixed after reading the pipeline-4 graded answers: 34/39 (pipeline 4, tag `eval-final`) is the pre-registered result, and 37/39 here is post-hoc.**
 
 | | Pipeline 4 (pre-registered) | Pipeline 5 (post-hoc) |

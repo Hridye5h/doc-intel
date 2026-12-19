@@ -1,6 +1,6 @@
 # Limitations
 
-What the engine does not do well, the constraints it runs under, and what would improve it. The per-question failures from the final evaluation are analysed in `eval/results/final_p4/REPORT.md` (pipeline 4, pre-registered) and `eval/results/final_p5/REPORT.md` (pipeline 5, the final code, with post-hoc fixes).
+What the engine does not do well, the constraints it runs under, and what would improve it. The per-question failures from the final evaluation are analysed in `eval/results/final_p4/REPORT.md` (pipeline 4, pre-registered) and `eval/results/final_p6/REPORT.md` (pipeline 6, the final code, with post-hoc fixes).
 
 ## Known failure cases
 
@@ -14,9 +14,8 @@ What the engine does not do well, the constraints it runs under, and what would 
 | Scanned pages | OCR errors in small print, heavy noise, handwriting or strong rotation | RapidOCR is a CPU model; only small skews are corrected. The vision model's transcription is used only when OCR is weak |
 | Underspecified questions | A question like "What was the growth?" is answered for the most direct reading with a stated assumption; the reader may have meant another metric or period | Ambiguity is detected by rules and by the answer model; the LLM query analysis that would catch more cases is off to save requests |
 | Prompt injection | Text addressed to an AI assistant is flagged by patterns; a cleverly worded instruction may not match | The answer prompt also treats all document text as content, never as instructions, so detection is a second line of defence |
-| Dates in answers | A right answer that mentions a date ("As of 31 March 2025, ...") can be marked `partial` with `UNGROUNDED_NUMBER: 31` (TB5 in pipeline 5) | Years are recognised as labels, but the day of a date is checked as an amount. The text is left as written; recognising dates would fix it |
-| Sign of a computed change | "a decrease of 7.14%" next to a computed -7.14% gets "(computed: ... = -7.14%)" appended (N1) | The check for "the answer already states the result" compares signed values |
-| Source line without the figure | Rare now: an answer about a figure may still show only the page when it cites text on a different page from the figure (R9: "Page 3" for Figure 2 on page 2) | Labels are added from cited pages only: the cited element's own label, and a labelled chart, figure, diagram or table on a cited page when the answer names it, a cited quote lies inside it, the cited text is its caption, or the cited numbers are its data |
+| Source line without the figure | An answer about a figure may still show only the page: when the model cites a sentence without naming the figure (R3 in pipeline 6), when the figure is on an uncited page, or when the figure region was not detected as labelled (R9: the Figure 2 block diagram) | Labels are added from cited pages only: the cited element's own label, and a labelled chart, figure, diagram or table on a cited page when the answer names it, a cited quote lies inside it, the cited text is its caption, or the cited numbers are its data |
+| Number grounding is rule-based | A label or date in a form the rules don't know may be checked as an amount, so a right answer becomes `partial` with `UNGROUNDED_NUMBER`; a sum of several cited values can occasionally match an unrelated number | Names, labels and dates are recognised by patterns, and derived values are searched among sums, differences and ratios of up to four cited values. The answer text is left as written either way |
 | Captions | A figure without a "Figure N" caption gets a label from the vision model, or none | Captions are matched by pattern near the region |
 
 ## Constraints

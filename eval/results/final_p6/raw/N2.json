@@ -1,0 +1,169 @@
+{
+  "pipeline_version": "6",
+  "doc_id": "d_55343d7c",
+  "question": "What share of annual FY25 revenue came in Q4?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 11.85,
+  "ts": "2026-12-19T17:29:20.202919+00:00",
+  "response": {
+    "query_id": "q_ebc7bacf1d9a",
+    "doc_id": "d_55343d7c",
+    "question": "What share of annual FY25 revenue came in Q4?",
+    "answer": "In FY25, Q4 revenue of INR 24 lakhs accounted for approximately 29.09% of the full-year revenue of INR 82.5 lakhs (Figure 3).",
+    "source": {
+      "pages": [
+        7
+      ],
+      "references": [
+        "Figure 3"
+      ],
+      "display": "Page 7, Figure 3"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_007_003",
+        "page": 7,
+        "page_label": "7",
+        "label": null,
+        "text": "Revenue peaked in Q4 at INR 24 lakhs",
+        "quote": "Revenue peaked in Q4 at INR 24 lakhs",
+        "table_cell": null,
+        "supports": "Q4 revenue",
+        "bbox": [
+          56.0,
+          84.71,
+          526.38,
+          99.14
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.1006,
+          0.8843,
+          0.1178
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "text",
+        "element_id": "e_5534_007_003",
+        "page": 7,
+        "page_label": "7",
+        "label": null,
+        "text": "Full-year revenue reached INR 82.5 lakhs.",
+        "quote": "Full-year revenue reached INR 82.5 lakhs.",
+        "table_cell": null,
+        "supports": "Full-year revenue",
+        "bbox": [
+          56.0,
+          84.71,
+          526.38,
+          113.64
+        ],
+        "bbox_norm": [
+          0.0941,
+          0.1006,
+          0.8843,
+          0.135
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": {
+      "expression": "(q4_rev / total_rev) * 100",
+      "operands": [
+        {
+          "name": "q4_rev",
+          "value": 24.0,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        },
+        {
+          "name": "total_rev",
+          "value": 82.5,
+          "unit": "INR lakhs",
+          "evidence_index": 1,
+          "grounded": true
+        }
+      ],
+      "result": 29.09,
+      "raw_result": 29.09090909090909,
+      "result_unit": "%",
+      "result_display": "29.09%",
+      "unverified_operands": []
+    },
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 11828.5,
+        "analyze": 0.1,
+        "retrieve": 22.7,
+        "assemble": 880.0,
+        "llm_answer": 10919.6,
+        "verify": 1.0,
+        "status": 0.2,
+        "map_evidence": 4.0
+      },
+      "llm_call_count": 1,
+      "input_tokens": 8932,
+      "cached_tokens": 1389,
+      "output_tokens": 522,
+      "thinking_tokens": 1221,
+      "cost_usd": 0.007079,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 8932,
+          "cached_tokens": 1389,
+          "cache_write_tokens": 0,
+          "output_tokens": 522,
+          "thinking_tokens": 1221,
+          "cost_usd": 0.007079,
+          "billed_usd": 0.0,
+          "latency_ms": 10908.6,
+          "attempts": 2,
+          "image_input_tokens": 6552,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

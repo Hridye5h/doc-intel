@@ -46,7 +46,7 @@ Questions that need arithmetic return a `calculation` with the expression and th
 |---|---|
 | Repository: working implementation and setup instructions | [`app/`](app/) (the service), [Quickstart](#quickstart) below, [`.env.example`](.env.example), [`Dockerfile`](Dockerfile) |
 | Architecture: diagram and a brief explanation of the design decisions | [docs/architecture.md](docs/architecture.md) (diagram and data flow), [Key trade-offs](#key-trade-offs) and [How grounding works](#how-grounding-works) below, [PLAN.md](PLAN.md) (full design and revision log) |
-| Evaluation: at least 20 diverse questions with expected and actual answers, evidence and pass/fail | 39 questions in [eval/questions.yaml](eval/questions.yaml); results in [eval/results/final_p4/REPORT.md](eval/results/final_p4/REPORT.md) (pre-registered) and [eval/results/final_p5/REPORT.md](eval/results/final_p5/REPORT.md) (post-hoc fixes); [Evaluation](#evaluation) below |
+| Evaluation: at least 20 diverse questions with expected and actual answers, evidence and pass/fail | 39 questions in [eval/questions.yaml](eval/questions.yaml); results in [eval/results/final_p4/REPORT.md](eval/results/final_p4/REPORT.md) (pre-registered) and [eval/results/final_p6/REPORT.md](eval/results/final_p6/REPORT.md) (final code, post-hoc fixes); [Evaluation](#evaluation) below |
 | Limitations: known failure cases, constraints and possible improvements | [docs/limitations.md](docs/limitations.md), summarised in [Limitations](#limitations) below |
 
 Contents: [Quickstart](#quickstart) · [API](#api) · [Architecture](#architecture) · [Key trade-offs](#key-trade-offs) · [How grounding works](#how-grounding-works) · [Evaluation](#evaluation) · [Latency, failures and cost](#latency-failures-and-cost) · [Errors](#errors) · [Model provider](#model-provider) · [Limitations](#limitations) · [Configuration](#configuration)
@@ -158,19 +158,19 @@ flowchart LR
 
 ## Evaluation
 
-39 questions (30 on a generated annual report, 9 on the ResNet paper), all answered by `gemini-3.5-flash-lite`. **Two results are shown because pipeline 5 was fixed after reading pipeline 4's graded answers:** pipeline 4 is the pre-registered result; pipeline 5 is post-hoc.
+39 questions (30 on a generated annual report, 9 on the ResNet paper), all answered by `gemini-3.5-flash-lite`. **Two results are shown because the fixes after pipeline 4 were made after reading its graded answers:** pipeline 4 is the pre-registered result; pipeline 6, the final code, is post-hoc.
 
 | Run | Tag | Result | Report |
 |---|---|---|---|
 | Pipeline 4 (pre-registered) | `eval-final` | **34/39** | [eval/results/final_p4/REPORT.md](eval/results/final_p4/REPORT.md) |
-| Pipeline 5 (post-hoc fixes, final code) | `eval-p5` | **37/39** | [eval/results/final_p5/REPORT.md](eval/results/final_p5/REPORT.md) |
+| Pipeline 6 (final code, post-hoc fixes) | `eval-p6` | **38/39** | [eval/results/final_p6/REPORT.md](eval/results/final_p6/REPORT.md) |
 
-Each report has the full table: expected answer, actual answer, evidence and pass/fail for every question, plus a failure analysis. The earlier pipeline-3 run (32/32 on the first 32 questions, tag `eval-freeze`) is kept at [eval/results/final_p3/REPORT.md](eval/results/final_p3/REPORT.md).
+Pipeline 5 was an intermediate step (37/39, tag `eval-p5`, results in [eval/results/final_p5/](eval/results/final_p5/REPORT.md)). Each report has the full table: expected answer, actual answer, evidence and pass/fail for every question, plus a failure analysis. The earlier pipeline-3 run (32/32 on the first 32 questions, tag `eval-freeze`) is kept at [eval/results/final_p3/REPORT.md](eval/results/final_p3/REPORT.md).
 
-| Category | Pipeline 4 | Pipeline 5 | What it tests |
+| Category | Pipeline 4 | Pipeline 6 | What it tests |
 |---|---|---|---|
 | text, layout | 4/4 | 4/4 | Plain facts; a sentence split across two columns; a sidebar |
-| table | 5/5 | 4/5 | Merged two-row headers, a table continued on the next page with no header, a merged row cell |
+| table | 5/5 | 5/5 | Merged two-row headers, a table continued on the next page with no header, a merged row cell |
 | chart | 4/4 | 4/4 | Bar, line and pie charts (values read from images) |
 | diagram | 2/2 | 2/2 | Arrows and nodes of a vector flow diagram |
 | scanned | 1/1 | 1/1 | A rotated, noisy scanned page (OCR) |
@@ -181,11 +181,11 @@ Each report has the full table: expected answer, actual answer, evidence and pas
 | real_pdf | 5/9 | 8/9 | The ResNet paper (arXiv 1512.03385): tables, a curve figure, a calculation, a cross-page comparison, a fact not in the paper, a diagram |
 
 - **Pipeline 4 failures:** three right answers (X4, R5, R7) were damaged by the server rewriting numbers it could not ground ("110-layer ... CIFAR-10" became "1[unverified]-layer ... CIFAR-[unverified]"; totals were replaced by the calculator's result); R2's quote of a multi-line table cell missed the match threshold; R4 misread a thin curve.
-- **Pipeline 5** stops editing the answer text, matches numbers as whole tokens and skips names and labels, accepts totals the calculator can reproduce from cited values, and normalises symbols before matching quotes. X4, R5, R7 and R2 now pass as the model wrote them. Remaining failures: TB5 (the day in "31 March 2025" is counted as an amount, so a right answer is `partial` with `UNGROUNDED_NUMBER: 31`) and R4 (the same chart misreading).
-- Pipeline 5: page citation recall 1.00, precision 0.98; 35/35 answerable questions grounded; source line names the expected figure or table for 17 of 18; latency p50 8.9 s, p95 15.1 s; 1.03 model calls per question; paid-tier equivalent $0.0063 per question, billed $0. Ingesting both documents uncached took 16 enrichment calls ($0.035 paid-tier equivalent); the runs were served from the enrichment cache.
+- **Fixes (pipelines 5 and 6):** the answer text is no longer edited; numbers are matched as whole tokens, skipping names, labels and dates; totals the calculator can reproduce from cited values count as grounded; symbols are normalised before matching quotes; a computed result is not appended when the answer already states it. The one remaining failure is R4 (chart misreading).
+- Pipeline 6: page citation recall 1.00, precision 1.00; 35/35 answerable questions grounded; the source line names the expected figure or table for 16 of 18; latency p50 5.9 s, p95 14.0 s; 1.03 model calls per question; paid-tier equivalent $0.0065 per question, billed $0. Ingesting both documents uncached took 16 enrichment calls ($0.035 paid-tier equivalent); the runs were served from the enrichment cache.
 - The baseline before the multimodal layer (M3, pipeline version 1) scored 30/32: [eval/results/baseline/REPORT.md](eval/results/baseline/REPORT.md).
 
-Caveats: 30 questions are on a synthetic report built alongside the pipeline, so they test the designed difficulties but may overstate accuracy on unseen documents (the ResNet paper is the better guide, and pipeline 5's fixes were made after reading its graded answers); each result is one run of a non-deterministic model.
+Caveats: 30 questions are on a synthetic report built alongside the pipeline, so they test the designed difficulties but may overstate accuracy on unseen documents (the ResNet paper is the better guide, and the post-hoc fixes were made after reading its graded answers); each result is one run of a non-deterministic model.
 
 Run it yourself (the server must be running; the run first prints how many requests it needs and refuses to exceed today's allowance):
 

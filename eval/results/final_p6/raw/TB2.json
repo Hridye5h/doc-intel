@@ -1,0 +1,175 @@
+{
+  "pipeline_version": "6",
+  "doc_id": "d_55343d7c",
+  "question": "What were West region's total FY24 sales (H1 + H2)?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 5.61,
+  "ts": "2026-12-19T17:28:00.056280+00:00",
+  "response": {
+    "query_id": "q_ae67883fa16c",
+    "doc_id": "d_55343d7c",
+    "question": "What were West region's total FY24 sales (H1 + H2)?",
+    "answer": "West region's total FY24 sales were 16.7 INR lakhs (Table 1).",
+    "source": {
+      "pages": [
+        4
+      ],
+      "references": [
+        "Table 1"
+      ],
+      "display": "Page 4, Table 1"
+    },
+    "evidence": [
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "8.1",
+        "quote": "8.1",
+        "table_cell": {
+          "row": 5,
+          "col": 1
+        },
+        "supports": "West region FY24 H1 sales",
+        "bbox": [
+          186.0,
+          235.0,
+          271.0,
+          253.0
+        ],
+        "bbox_norm": [
+          0.3125,
+          0.2791,
+          0.4552,
+          0.3005
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "table_cell",
+        "element_id": "e_5534_004_007",
+        "page": 4,
+        "page_label": "4",
+        "label": "Table 1",
+        "text": "8.6",
+        "quote": "8.6",
+        "table_cell": {
+          "row": 5,
+          "col": 2
+        },
+        "supports": "West region FY24 H2 sales",
+        "bbox": [
+          271.0,
+          235.0,
+          356.0,
+          253.0
+        ],
+        "bbox_norm": [
+          0.4552,
+          0.2791,
+          0.598,
+          0.3005
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_table",
+        "page_size_pt": [
+          595.28,
+          841.89
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": {
+      "expression": "h1 + h2",
+      "operands": [
+        {
+          "name": "h1",
+          "value": 8.1,
+          "unit": "INR lakhs",
+          "evidence_index": 0,
+          "grounded": true
+        },
+        {
+          "name": "h2",
+          "value": 8.6,
+          "unit": "INR lakhs",
+          "evidence_index": 1,
+          "grounded": true
+        }
+      ],
+      "result": 16.7,
+      "raw_result": 16.7,
+      "result_unit": "INR lakhs",
+      "result_display": "16.7 INR lakhs",
+      "unverified_operands": []
+    },
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 5578.3,
+        "analyze": 0.1,
+        "retrieve": 33.7,
+        "assemble": 941.8,
+        "llm_answer": 4599.5,
+        "verify": 0.9,
+        "status": 0.1,
+        "map_evidence": 1.6
+      },
+      "llm_call_count": 1,
+      "input_tokens": 10670,
+      "cached_tokens": 0,
+      "output_tokens": 513,
+      "thinking_tokens": 697,
+      "cost_usd": 0.006226,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 10670,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 513,
+          "thinking_tokens": 697,
+          "cost_usd": 0.006226,
+          "billed_usd": 0.0,
+          "latency_ms": 4589.8,
+          "attempts": 1,
+          "image_input_tokens": 6552,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}

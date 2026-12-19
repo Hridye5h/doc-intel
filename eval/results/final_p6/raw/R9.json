@@ -1,0 +1,145 @@
+{
+  "pipeline_version": "6",
+  "doc_id": "d_1e0651b6",
+  "question": "In Figure 2, how is the shortcut connection combined with the output of the stacked layers?",
+  "answer_model": "gemini-3.5-flash-lite",
+  "overflow": false,
+  "quota_day": "2026-12-19",
+  "http_status": 200,
+  "wall_s": 11.03,
+  "ts": "2026-12-19T17:32:07.642162+00:00",
+  "response": {
+    "query_id": "q_e81289cefcd7",
+    "doc_id": "d_1e0651b6",
+    "question": "In Figure 2, how is the shortcut connection combined with the output of the stacked layers?",
+    "answer": "In Figure 2, the shortcut connection is combined with the output of the stacked layers through element-wise addition (Figure 2).",
+    "source": {
+      "pages": [
+        2,
+        3
+      ],
+      "references": [],
+      "display": "Page 2, Page 3"
+    },
+    "evidence": [
+      {
+        "evidence_type": "text",
+        "element_id": "e_1e06_003_013",
+        "page": 3,
+        "page_label": "3",
+        "label": null,
+        "text": "The operation F + x is performed by a shortcut connection and element-wise addition.",
+        "quote": "The operation F + x is performed by a shortcut connection and element-wise addition.",
+        "table_cell": null,
+        "supports": "Combined by element-wise addition",
+        "bbox": [
+          308.86,
+          86.2,
+          545.11,
+          103.48
+        ],
+        "bbox_norm": [
+          0.5047,
+          0.1088,
+          0.8907,
+          0.1307
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          612.0,
+          792.0
+        ],
+        "verified": true,
+        "verification_notes": []
+      },
+      {
+        "evidence_type": "text",
+        "element_id": "e_1e06_002_011",
+        "page": 2,
+        "page_label": "2",
+        "label": null,
+        "text": "their outputs are added to the outputs of the stacked layers (Fig. 2).",
+        "quote": "their outputs are added to the outputs of the stacked layers (Fig. 2).",
+        "table_cell": null,
+        "supports": "Outputs added to the stacked layers' outputs",
+        "bbox": [
+          50.11,
+          364.2,
+          286.37,
+          493.88
+        ],
+        "bbox_norm": [
+          0.0819,
+          0.4598,
+          0.4679,
+          0.6236
+        ],
+        "bbox_units": "pt",
+        "bbox_source": "pdf_text",
+        "page_size_pt": [
+          612.0,
+          792.0
+        ],
+        "verified": true,
+        "verification_notes": []
+      }
+    ],
+    "evidence_status": "sufficient",
+    "confidence": 1.0,
+    "needs_clarification": false,
+    "clarifying_question": null,
+    "interpretations": [],
+    "assumptions": [],
+    "missing_information": null,
+    "calculation": null,
+    "verification": {
+      "passed": true,
+      "rounds": 1,
+      "checks_failed": [],
+      "escalated": false
+    },
+    "warnings": [],
+    "cache": "miss",
+    "usage": {
+      "answer_model": "gemini-3.5-flash-lite",
+      "latency_ms": {
+        "total": 10993.6,
+        "analyze": 0.2,
+        "retrieve": 23.3,
+        "assemble": 1153.0,
+        "llm_answer": 9810.1,
+        "verify": 1.2,
+        "status": 0.0,
+        "map_evidence": 4.2
+      },
+      "llm_call_count": 1,
+      "input_tokens": 14366,
+      "cached_tokens": 0,
+      "output_tokens": 378,
+      "thinking_tokens": 734,
+      "cost_usd": 0.00709,
+      "billed_usd": 0.0,
+      "billing_tier": "free",
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "purpose": "answer",
+          "provider": "gemini",
+          "input_tokens": 14366,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 378,
+          "thinking_tokens": 734,
+          "cost_usd": 0.00709,
+          "billed_usd": 0.0,
+          "latency_ms": 9799.6,
+          "attempts": 2,
+          "image_input_tokens": 4408,
+          "finish_reason": "STOP",
+          "error": null
+        }
+      ]
+    }
+  }
+}
