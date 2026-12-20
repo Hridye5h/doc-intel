@@ -17,12 +17,15 @@ every time the tunnel starts. Quick tunnels need no Cloudflare account.
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import socket
 import shutil
 import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -35,9 +38,11 @@ WINDOWS_PATHS = [Path(r"C:\Program Files (x86)\cloudflared\cloudflared.exe"),
 
 
 def find_tunnel_url(line: str) -> str | None:
-    """The public link cloudflared prints when a quick tunnel is ready."""
-    m = URL_RE.search(line)
-    return m.group(0) if m else None
+    """The public link cloudflared prints when a quick tunnel is ready (not its own api.trycloudflare.com)."""
+    for m in URL_RE.finditer(line):
+        if m.group(0) != "https://api.trycloudflare.com":
+            return m.group(0)
+    return None
 
 
 def find_cloudflared(explicit: str | None) -> str | None:
@@ -62,11 +67,42 @@ def check_settings() -> str | None:
     return None
 
 
+def proxy_reachable(proxy_url: str, timeout_s: float = 3.0) -> bool:
+    """True when the proxy's host:port accepts a TCP connection."""
+    parsed = urllib.parse.urlsplit(proxy_url if "://" in proxy_url else "http://" + proxy_url)
+    if not parsed.hostname:
+        return False
+    try:
+        with socket.create_connection((parsed.hostname, parsed.port or 8080), timeout=timeout_s):
+            return True
+    except OSError:
+        return False
+
+
+def child_env() -> dict[str, str]:
+    """Environment for the app and the tunnel.
+
+    A proxy configured for another network (Windows keeps it when you switch to a phone hotspot)
+    makes every outgoing call fail; when the configured proxy can't be reached, go direct instead.
+    """
+    env = dict(os.environ)
+    proxies = {k: v for k, v in urllib.request.getproxies().items() if k in ("http", "https")}
+    dead = [url for url in set(proxies.values()) if not proxy_reachable(url)]
+    if dead:
+        print(f"The configured proxy {', '.join(sorted(dead))} can't be reached on this network; connecting directly.")
+        for key in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY", "all_proxy"):
+            env.pop(key, None)
+        env["NO_PROXY"] = env["no_proxy"] = "*"
+    return env
+
+
 def wait_healthy(port: int, timeout_s: float) -> bool:
+    # Talk to the local app directly: a system or environment proxy must not intercept 127.0.0.1
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     deadline = time.time() + timeout_s
     while time.time() < deadline:
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=3) as r:
+            with opener.open(f"http://127.0.0.1:{port}/health", timeout=3) as r:
                 if r.status == 200:
                     return True
         except Exception:  # noqa: BLE001 - not up yet
@@ -91,8 +127,9 @@ def main() -> int:
               "open a new terminal, and run this again.")
         return 1
 
+    env = child_env()
     server = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1",
-                               "--port", str(args.port)], cwd=ROOT)
+                               "--port", str(args.port)], cwd=ROOT, env=env)
     tunnel = None
     try:
         print(f"Starting the app on http://127.0.0.1:{args.port} ...")
@@ -100,11 +137,14 @@ def main() -> int:
             print("The app did not become healthy within 3 minutes; stopping.")
             return 1
         tunnel = subprocess.Popen([cloudflared, "tunnel", "--no-autoupdate", "--url", f"http://127.0.0.1:{args.port}"],
-                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env)
         url_found = threading.Event()
+        recent: list[str] = []
 
         def read_tunnel_output() -> None:
             for line in tunnel.stdout:  # keep draining so cloudflared never blocks on a full pipe
+                recent.append(line.rstrip())
+                del recent[:-20]
                 url = None if url_found.is_set() else find_tunnel_url(line)
                 if url:
                     url_found.set()
@@ -116,7 +156,8 @@ def main() -> int:
 
         threading.Thread(target=read_tunnel_output, daemon=True).start()
         if not url_found.wait(60):
-            print("The tunnel did not report a link within 60 seconds; check your internet connection.")
+            print("The tunnel did not report a link within 60 seconds. Its last messages:")
+            print("\n".join("  " + line for line in recent) or "  (none)")
             return 1
         while server.poll() is None and tunnel.poll() is None:
             time.sleep(1)
